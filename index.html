@@ -602,6 +602,51 @@ a { color: var(--accent); }
 .face-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .face-actions .btn { flex: 1 1 auto; }
 .face-actions .btn-primary { flex: 1 1 100%; }
+
+/* =====================================================================
+   13) CLIP
+   ===================================================================== */
+.clip-panel { margin-top: 18px; }
+.clip-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 170px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+}
+.clip-canvas, .clip-video { display: block; width: auto; height: auto; max-width: 100%; max-height: min(74vh, 640px); background: #000; }
+.clip-canvas[hidden], .clip-video[hidden], .clip-ph[hidden], .clip-progress[hidden] { display: none; }
+.clip-ph { margin: 0; padding: 26px 20px; text-align: center; font-weight: 700; color: var(--ink-soft); }
+.clip-progress { position: absolute; inset-inline: 0; bottom: 0; height: 6px; background: rgba(255, 255, 255, 0.18); }
+.clip-progress > span { display: block; width: 0; height: 100%; background: var(--accent); transition: width 0.12s linear; }
+.clip-controls { display: grid; gap: 12px; margin-top: 14px; }
+.clip-field { display: grid; gap: 6px; font-weight: 800; font-size: 0.92rem; }
+.clip-field input[type="range"] { width: 100%; accent-color: var(--accent); }
+.clip-field select {
+  width: 100%;
+  min-height: 42px;
+  padding: 6px 10px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+}
+.clip-field select option { color: #1b0a33; background: #fff; }
+.clip-check { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.92rem; }
+.clip-check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.clip-panel .actions { margin-top: 14px; }
+.clip-meta { margin-top: 14px; }
+.clip-note { margin: 12px 0 0; font-size: 0.82rem; color: var(--ink-mute); }
+.clip-gallery { margin-top: 16px; }
+.clip-gallery-title { margin: 0 0 10px; font-size: 0.95rem; font-weight: 800; }
+@media (min-width: 760px) {
+  .clip-controls { grid-template-columns: 1fr 1fr auto; align-items: end; }
+}
 </style>
 </head>
 <body>
@@ -697,6 +742,46 @@ a { color: var(--accent); }
         <p id="fileMeta" class="file-meta" dir="auto"></p>
       </aside>
     </div>
+
+    <!-- ===================== CLIP ===================== -->
+    <section id="clipPanel" class="card panel clip-panel" aria-labelledby="clipTitle">
+      <h2 class="panel-title" id="clipTitle">
+        <span>🎬 کلیپ خنده‌دار</span>
+        <span class="hint">عکست رو به یه ویدیوی کوتاه و خنده‌دار تبدیل کن</span>
+      </h2>
+      <div class="clip-stage" id="clipStage">
+        <canvas id="clipCanvas" class="clip-canvas" width="4" height="3" hidden role="img" aria-label="پیش‌نمایش زنده‌ی کلیپ در حال ساخت"></canvas>
+        <video id="clipVideo" class="clip-video" playsinline controls loop preload="metadata" hidden aria-label="کلیپ ساخته‌شده"></video>
+        <p id="clipPh" class="clip-ph">مدت و نوع کلیپ رو انتخاب کن و روی «بساز کلیپ» بزن؛ کلیپ همون لحظه با صدا پخش می‌شه 🎥</p>
+        <div id="clipProgress" class="clip-progress" role="progressbar" aria-label="پیشرفت ساخت کلیپ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span id="clipBar"></span></div>
+      </div>
+      <div class="clip-controls">
+        <label class="clip-field clip-dur">
+          <span>⏱️ مدت کلیپ: <b id="clipDurVal">۶</b> ثانیه</span>
+          <input id="clipDur" type="range" min="2" max="30" step="1" value="6" aria-label="مدت کلیپ به ثانیه">
+        </label>
+        <label class="clip-field clip-kind">
+          <span>🎞️ نوع کلیپ</span>
+          <select id="clipKind" aria-label="نوع کلیپ"><option value="random">🎲 تصادفی (هر بار یه چیز جدید)</option></select>
+        </label>
+        <label class="clip-check"><input id="clipSound" type="checkbox" checked> 🔊 با صدا و موسیقی</label>
+      </div>
+      <div class="actions">
+        <button type="button" id="clipMake" class="btn btn-primary">🎬 بساز کلیپ خنده‌دار!</button>
+        <button type="button" id="clipStop" class="btn btn-ghost" hidden>⏹️ توقف</button>
+        <button type="button" id="clipDownload" class="btn btn-glass" hidden>⬇️ دانلود کلیپ</button>
+        <button type="button" id="clipShare" class="btn btn-glass" hidden>📤 اشتراک‌گذاری کلیپ</button>
+      </div>
+      <div class="meta-row clip-meta" id="clipMeta" hidden>
+        <div class="recipe"><span class="recipe-label">🎛️ این کلیپ:</span><span id="clipChips" class="chips"></span></div>
+        <span id="clipSeed" class="seed-badge" title="شماره‌ی یکتای این کلیپ">Seed: -------</span>
+      </div>
+      <p class="clip-note">کلیپ همون لحظه که ساخته می‌شه پخش و ضبط می‌شه، پس ساختنش به‌اندازه‌ی مدت کلیپ طول می‌کشه. حین ساخت از صفحه بیرون نرو. چهره‌ی تو هیچ‌وقت کج و کوله نمی‌شه؛ فقط جابه‌جا و بزرگ/کوچیک می‌شه.</p>
+      <div id="clipGallery" class="clip-gallery" hidden>
+        <h3 class="clip-gallery-title">🎞️ کلیپ‌های قبلی</h3>
+        <ul id="clipThumbs" class="thumbs"></ul>
+      </div>
+    </section>
 
     <section id="galleryBox" class="card panel gallery" aria-labelledby="galleryTitle" hidden>
       <h2 class="panel-title" id="galleryTitle">
@@ -5261,10 +5346,10 @@ function buildActorScene(R, C, opts) {
     const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.45, W / 2, H / 2, Math.hypot(W, H) * 0.62);
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.28)');
     g.fillStyle = vg; g.fillRect(0, 0, W, H);
-    drawCaption(g, W, H, text, style, Object.assign({ head }, capO));
+    if (!o.noCaption) drawCaption(g, W, H, text, style, Object.assign({ head }, capO));
   };
   return {
-    kind: 'scene', W, H, chips, caption: text, style, actId, dur: 4, stillT, draw, faceAt, bg,
+    kind: 'scene', W, H, chips, caption: text, style, actId, dur: 4, stillT, draw, faceAt, bg, A, act,
     dispose() { releaseCanvas(bg.canvas); }
   };
 }
@@ -5999,6 +6084,2057 @@ function prepareSource(dec) {
 }
 
 /* =====================================================================
+   CLIP ENGINE (۱/۵) — هسته: ابزارها، اسپرایت‌ها، دوربین‌ها، رنگ‌بندی و رسم فریم
+   اصل کار: خودِ عکس فقط «حرکت سخت» می‌کنه (زوم، پن، چرخش کم، لرزش) و هیچ دفرمه‌ای روی چهره نمیاد.
+   متن و استیکرها هر لحظه با بیضی تخمینی صورت مقایسه می‌شن و ازش دور نگه داشته می‌شن.
+   ===================================================================== */
+const CLIP = Object.freeze({
+  MIN_SEC: 2,
+  MAX_SEC: 30,
+  DEF_SEC: 6,
+  FPS: 30,                // نرخ فریم ضبط
+  BPP: 0.2,               // بیت به‌ازای هر پیکسل برای نرخ بیت ویدیو
+  GALLERY_MAX: 4,         // تعداد کلیپ‌های نگه‌داشته‌شده
+  BASE_PIXELS: 3000000    // سقف پیکسل بوم پایه (برای زوم باکیفیت)
+});
+
+const toFa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.charAt(Number(d)));
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const easeIO = (x) => { x = clamp(x, 0, 1); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const easeOut = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+const easeOutBack = (x) => { x = clamp(x, 0, 1); return 1 + 2.70158 * Math.pow(x - 1, 3) + 1.70158 * Math.pow(x - 1, 2); };
+
+/** نویز قطعی (بدون حالت): یه عدد ۰..۱ از روی شماره و seed */
+function hash1(n, s) {
+  let h = Math.imul((n | 0) ^ Math.imul((s | 0) + 0x632be5ab, 0x9e3779b1), 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+function vnoise(x, s) {
+  const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f);
+  const a = hash1(i, s), b = hash1(i + 1, s);
+  return (a + (b - a) * u) * 2 - 1;
+}
+const fbm = (x, s) => vnoise(x, s) * 0.6 + vnoise(x * 2.1, s + 17) * 0.3 + vnoise(x * 4.3, s + 31) * 0.1;
+
+/* ---------------------------------------------------------------------
+   اسپرایت‌ها: متن و ایموجی یک‌بار روی بوم کوچیک کشیده می‌شن و بعد فقط جابه‌جا می‌شن (سریع)
+   --------------------------------------------------------------------- */
+function spriteCanvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.ceil(w));
+  c.height = Math.max(1, Math.ceil(h));
+  return c;
+}
+
+/** o: maxW, maxH, px, minPx, weight, maxLines, fill, stroke, strokeK, box, glow */
+function textSprite(text, o) {
+  const weight = o.weight || 800;
+  const m = makeCanvas(4, 4);
+  const mg = ctx2d(m);
+  const fit = fitText(mg, text, o.maxW, o.maxH, o.px, o.minPx || o.px * 0.5, weight, o.maxLines || 3);
+  setFont(mg, fit.px, weight);
+  let tw = 0;
+  fit.lines.forEach((l) => { tw = Math.max(tw, mg.measureText(l).width); });
+  releaseCanvas(m);
+  const padX = Math.round(fit.px * (o.box ? 0.65 : 0.35) + (o.glow ? fit.px * 0.4 : 0));
+  const padY = Math.round(fit.px * (o.box ? 0.4 : 0.3) + (o.glow ? fit.px * 0.4 : 0));
+  const w = Math.ceil(tw + padX * 2), h = Math.ceil(fit.lines.length * fit.lh + padY * 2);
+  const c = spriteCanvas(w, h);
+  const g = c.getContext('2d');
+  if (o.box) {
+    g.fillStyle = o.box;
+    g.beginPath();
+    roundRectPath(g, 0, 0, w, h, Math.min(h / 2, fit.px * 0.5));
+    g.fill();
+  }
+  setFont(g, fit.px, weight);
+  g.lineJoin = 'round';
+  g.miterLimit = 2;
+  const y0 = h / 2 - (fit.lines.length * fit.lh) / 2 + fit.lh / 2;
+  fit.lines.forEach((line, i) => {
+    const y = y0 + i * fit.lh;
+    if (o.glow) { g.shadowColor = o.glow; g.shadowBlur = fit.px * 0.45; }
+    if (o.stroke) {
+      g.lineWidth = fit.px * (o.strokeK || 0.18);
+      g.strokeStyle = o.stroke;
+      g.strokeText(line, w / 2, y);
+    }
+    g.fillStyle = o.fill || '#ffffff';
+    g.fillText(line, w / 2, y);
+  });
+  return { canvas: c, w, h };
+}
+
+const VEC_MAP = {
+  '😂': 'laugh', '🤣': 'laugh', '😆': 'laugh', '😹': 'laugh', '😱': 'shock', '🤯': 'shock', '😳': 'shock',
+  '😵': 'shock', '💀': 'shock', '👻': 'shock', '😨': 'shock', '😍': 'heart', '🥰': 'heart', '❤️': 'heart',
+  '💖': 'heart', '💕': 'heart', '😎': 'cool', '😭': 'tear', '⭐': 'star', '🌟': 'star', '🏆': 'star',
+  '🥳': 'star', '🎉': 'sparkle', '🎊': 'sparkle', '✨': 'sparkle', '🔥': 'sparkle', '⚽': 'smile',
+  '👏': 'smile', '😀': 'smile', '🙂': 'smile'
+};
+function emojiSprite(ch, px) {
+  const s = Math.ceil(px * 1.5);
+  const c = spriteCanvas(s, s);
+  const g = c.getContext('2d');
+  g.translate(s / 2, s / 2);
+  g.shadowColor = 'rgba(0,0,0,0.35)';
+  g.shadowBlur = px * 0.08;
+  g.shadowOffsetY = px * 0.04;
+  drawSticker(g, EMOJI_OK ? { e: ch } : { vec: VEC_MAP[ch] || 'smile' }, px);
+  return { canvas: c, w: s, h: s };
+}
+
+/** ستاره‌ی چهارپر درخشان */
+function sparkleSprite(px, color) {
+  const s = Math.ceil(px * 1.6);
+  const c = spriteCanvas(s, s);
+  const g = c.getContext('2d');
+  g.translate(s / 2, s / 2);
+  const r = px / 2, q = r * 0.2;
+  g.shadowColor = color || '#fff3a0';
+  g.shadowBlur = px * 0.35;
+  const grd = g.createRadialGradient(0, 0, 0, 0, 0, r);
+  grd.addColorStop(0, '#ffffff');
+  grd.addColorStop(1, color || '#ffe36a');
+  g.fillStyle = grd;
+  g.beginPath();
+  [[0, -r], [q, -q], [r, 0], [q, q], [0, r], [-q, q], [-r, 0], [-q, -q]].forEach((p, i) => { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
+  g.closePath();
+  g.fill();
+  return { canvas: c, w: s, h: s };
+}
+
+/** رسم اسپرایت با مرکز (x,y)، مقیاس، چرخش و شفافیت */
+function drawSprite(g, sp, x, y, s, rot, a) {
+  if (a <= 0.003 || s <= 0.003) return;
+  g.globalAlpha = a > 1 ? 1 : a;
+  if (rot) {
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    g.scale(s, s);
+    g.drawImage(sp.canvas, -sp.w / 2, -sp.h / 2, sp.w, sp.h);
+    g.restore();
+  } else {
+    g.drawImage(sp.canvas, x - (sp.w * s) / 2, y - (sp.h * s) / 2, sp.w * s, sp.h * s);
+  }
+  g.globalAlpha = 1;
+}
+
+/** ضریب ظاهرشدن/محوشدن با فنر: ورود با کمی جهش، خروج نرم (خروجی ۰ تا ~۱.۱) */
+function popEnv(t, t0, t1, inDur, outDur) {
+  if (t < t0 || t > t1) return 0;
+  const a = easeOutBack((t - t0) / (inDur || 0.3));
+  const od = outDur || 0.2;
+  const b = t > t1 - od ? 1 - Math.pow((t - (t1 - od)) / od, 2) : 1;
+  return Math.max(0, a * b);
+}
+
+/** بیضی تقریبی صورت/سوژه (مختصات ۰..۱) از روی نقشه‌ی اهمیت */
+function faceFromMap(map) {
+  return {
+    x: clamp(map.fx, 0.1, 0.9),
+    y: clamp(map.fy, 0.1, 0.9),
+    rx: clamp(map.gx * 2.0, 0.09, 0.3),
+    ry: clamp(map.gy * 2.0, 0.09, 0.3)
+  };
+}
+
+/* ---------------------------------------------------------------------
+   دوربین‌ها: هر کدوم یه تابع از زمان که {s: بزرگ‌نمایی، x و y: جابه‌جایی نسبت به کادر، r: چرخش} می‌ده.
+   فقط حرکت سخت‌ان (یکنواخت روی کل عکس)، پس چهره هیچ‌وقت کج و کوله نمی‌شه.
+   --------------------------------------------------------------------- */
+// جایی که مرکز صورت روی کادر می‌افته: 0.5 + x + s*fo
+const framing = (P, s, wx, wy) => ({ x: wx - 0.5 - s * P.fo.x, y: wy - 0.5 - s * P.fo.y });
+
+const CAMS = {
+  push: {
+    title: 'حرکت آروم به سمت سوژه',
+    make(R, P) {
+      const s0 = R.float(1.02, 1.1), s1 = R.float(1.28, 1.6), wx = R.float(0.46, 0.54), wy = R.float(0.4, 0.5), r0 = R.float(-0.012, 0.012);
+      return (t, u, o) => {
+        const k = easeIO(u), s = lerp(s0, s1, k);
+        const f = framing(P, s, lerp(P.face.x, wx, k), lerp(P.face.y, wy, k));
+        o.s = s; o.x = f.x; o.y = f.y; o.r = r0 * (1 - k);
+      };
+    }
+  },
+  pull: {
+    title: 'دور شدن دوربین',
+    make(R, P) {
+      const s0 = R.float(1.4, 1.7), s1 = R.float(1.0, 1.08), wx = R.float(0.47, 0.53), wy = R.float(0.42, 0.5);
+      return (t, u, o) => {
+        const k = easeIO(u), s = lerp(s0, s1, k);
+        const f = framing(P, s, lerp(wx, P.face.x, k), lerp(wy, P.face.y, k));
+        o.s = s; o.x = f.x; o.y = f.y; o.r = 0;
+      };
+    }
+  },
+  hand: {
+    title: 'دوربین روی دست',
+    shake: 2.4,
+    make(R, P) {
+      const s0 = R.float(1.05, 1.1), s1 = s0 + R.float(0.03, 0.1), wx = R.float(0.47, 0.53), wy = R.float(0.43, 0.5);
+      return (t, u, o) => {
+        const k = easeIO(u), s = lerp(s0, s1, k);
+        const f = framing(P, s, lerp(P.face.x, wx, k * 0.6), lerp(P.face.y, wy, k * 0.6));
+        o.s = s; o.x = f.x; o.y = f.y; o.r = 0;
+      };
+    }
+  },
+  drift: {
+    title: 'پن آروم سینمایی',
+    make(R, P) {
+      const s0 = R.float(1.14, 1.28), s1 = s0 + R.float(-0.06, 0.1);
+      const ax = R.float(0.55, 0.95) * R.sign(), ay = R.float(0.2, 0.7) * R.sign();
+      return (t, u, o) => {
+        const k = easeIO(u), s = lerp(s0, s1, k), sl = (s - 1) / 2;
+        o.s = s; o.x = lerp(-ax, ax, k) * sl; o.y = lerp(-ay, ay, k) * sl; o.r = 0;
+      };
+    }
+  },
+  crash: {
+    title: 'زوم ناگهانی روی صورت',
+    make(R, P) {
+      const s0 = R.float(1.02, 1.08), s1 = s0 + R.float(0.08, 0.18), zoom = R.float(0.5, 0.9);
+      const times = P.hits.filter((h) => h.t > 0.4).map((h) => h.t);
+      return (t, u, o) => {
+        let env = 0, shk = 0;
+        for (const h of times) {
+          const d = t - h;
+          if (d >= 0) { env = Math.max(env, Math.exp(-d * 3)); shk = Math.max(shk, Math.exp(-d * 9)); }
+          else if (d > -0.07) env = Math.max(env, ((d + 0.07) / 0.07) * 0.7);
+        }
+        const s = lerp(s0, s1, easeIO(u)) * (1 + zoom * env), k = clamp(env * 1.4, 0, 1);
+        const f = framing(P, s, lerp(P.face.x, 0.5, k), lerp(P.face.y, 0.46, k));
+        o.s = s;
+        o.x = f.x + shk * 0.012 * vnoise(t * 40, P.nsA);
+        o.y = f.y + shk * 0.012 * vnoise(t * 40, P.nsB);
+        o.r = shk * 0.02 * vnoise(t * 33, P.nsC);
+      };
+    }
+  },
+  pulse: {
+    title: 'ضربان با ریتم',
+    make(R, P) {
+      const s0 = R.float(1.05, 1.1), s1 = s0 + R.float(0.04, 0.1), amp = R.float(0.03, 0.06), sw = R.float(0.006, 0.02);
+      return (t, u, o) => {
+        const pl = Math.exp(-((t / P.spb) % 1) * 7), s = lerp(s0, s1, u) * (1 + amp * pl);
+        const f = framing(P, s, lerp(P.face.x, 0.5, 0.5 * u), lerp(P.face.y, 0.46, 0.5 * u));
+        o.s = s; o.x = f.x; o.y = f.y; o.r = sw * Math.sin((TAU * t) / (P.spb * 4));
+      };
+    }
+  },
+  dance: {
+    title: 'رقص با ریتم',
+    make(R, P) {
+      const s = R.float(1.1, 1.18), by = R.float(0.012, 0.024), rot = R.float(0.02, 0.045), sx = R.float(0.008, 0.02);
+      return (t, u, o) => {
+        const ph = t / P.spb, bounce = Math.abs(Math.sin(Math.PI * ph));
+        const f = framing(P, s, P.face.x, P.face.y);
+        o.s = s + 0.015 * (1 - bounce);
+        o.x = f.x + sx * Math.sin((Math.PI * ph) / 2);
+        o.y = f.y + by * (0.5 - bounce);
+        o.r = rot * Math.sin((Math.PI * ph) / 2 + 0.5);
+      };
+    }
+  },
+  shake: {
+    title: 'لرزش زلزله',
+    make(R, P) {
+      const s = R.float(1.1, 1.18), amp = R.float(0.012, 0.03), times = P.hits.map((h) => h.t);
+      return (t, u, o) => {
+        let env = 0.12;
+        for (const h of times) { const d = t - h; if (d >= 0) env = Math.max(env, Math.exp(-d * 2.6)); }
+        const f = framing(P, s, P.face.x, P.face.y);
+        o.s = s;
+        o.x = f.x + amp * env * fbm(t * 18, P.nsA);
+        o.y = f.y + amp * env * fbm(t * 18, P.nsB);
+        o.r = amp * 1.4 * env * fbm(t * 14, P.nsC);
+      };
+    }
+  },
+  sway: {
+    title: 'تاب‌خوردن دوربین',
+    make(R, P) {
+      const A = R.float(0.025, 0.06), T = R.float(3, 5.5), s0 = R.float(1.08, 1.14), s1 = s0 + R.float(0.05, 0.14);
+      return (t, u, o) => {
+        const s = lerp(s0, s1, u), f = framing(P, s, P.face.x, P.face.y);
+        o.s = s; o.x = f.x; o.y = f.y; o.r = A * Math.sin((TAU * t) / T);
+      };
+    }
+  },
+  cuts: {
+    title: 'برش‌های سریع تصویر',
+    make(R, P) {
+      const pool = [
+        { s: 1.0, wx: P.face.x, wy: P.face.y, r: 0 }, { s: 1.28, wx: 0.5, wy: 0.46, r: 0 }, { s: 1.7, wx: 0.5, wy: 0.46, r: 0 },
+        { s: 1.4, wx: 0.64, wy: 0.46, r: 0.03 }, { s: 1.4, wx: 0.36, wy: 0.46, r: -0.03 }, { s: 1.2, wx: 0.5, wy: 0.5, r: 0.05 },
+        { s: 1.55, wx: 0.5, wy: 0.4, r: -0.02 }
+      ];
+      const times = [0].concat(P.hits.map((h) => h.t).filter((x) => x > 0.6));
+      const shots = [];
+      let prev = -1;
+      times.forEach(() => { let k = R.int(0, pool.length - 1); if (k === prev) k = (k + 1) % pool.length; prev = k; shots.push(pool[k]); });
+      return (t, u, o) => {
+        let i = 0;
+        while (i + 1 < times.length && t >= times[i + 1]) i++;
+        const sh = shots[i], d = t - times[i], len = i + 1 < times.length ? times[i + 1] - times[i] : P.dur - times[i];
+        const s = sh.s * (1 + 0.06 * (d / Math.max(0.3, len))) * (1 + 0.05 * Math.exp(-d * 12));
+        const f = framing(P, s, sh.wx, sh.wy);
+        o.s = s; o.x = f.x; o.y = f.y; o.r = sh.r;
+      };
+    }
+  },
+  orbit: {
+    title: 'چرخش دوربین دور سوژه',
+    make(R, P) {
+      const s = R.float(1.16, 1.3), T = Math.max(3.5, P.dur / R.int(1, 2)), a = R.float(0.5, 0.8), ph = R.float(0, TAU);
+      return (t, u, o) => {
+        const sl = (s - 1) / 2, w = (TAU * t) / T + ph, f = framing(P, s, P.face.x, P.face.y);
+        o.s = s + 0.03 * Math.sin(w); o.x = f.x + a * sl * Math.cos(w) * 0.8; o.y = f.y + a * sl * Math.sin(w) * 0.6; o.r = 0.014 * Math.cos(w);
+      };
+    }
+  },
+  reveal: {
+    title: 'تیلت و آشکارشدن صورت',
+    make(R, P) {
+      const s = R.float(1.4, 1.6), end = R.float(0.44, 0.5);
+      return (t, u, o) => {
+        const k = easeOut(clamp(u * 1.3, 0, 1)), f1 = framing(P, s, 0.5, end), sl = (s - 1) / 2;
+        o.s = s; o.x = lerp(0, f1.x, k); o.y = lerp(-sl, f1.y, k); o.r = 0;
+      };
+    }
+  },
+  enhance: {
+    title: 'بزرگ‌نمایی مرحله‌ای',
+    make(R, P) {
+      const steps = [1.0, R.float(1.25, 1.4), R.float(1.6, 1.85), R.float(2.0, 2.4)];
+      const at = [0, 0.26, 0.5, 0.74].map((x) => x * P.dur);
+      return (t, u, o) => {
+        let s = steps[0], last = 0;
+        for (let i = 1; i < steps.length; i++) if (t >= at[i]) { s = lerp(steps[i - 1], steps[i], easeIO((t - at[i]) / 0.45)); last = i; }
+        const k = clamp((s - 1) / (steps[steps.length - 1] - 1), 0, 1) * (last ? 1 : 0.3);
+        const f = framing(P, s, lerp(P.face.x, 0.5, k), lerp(P.face.y, 0.46, k));
+        o.s = s; o.x = f.x; o.y = f.y; o.r = 0;
+      };
+    }
+  },
+  creep: {
+    title: 'نزدیک‌شدن آروم و ترسناک',
+    shake: 0.8,
+    make(R, P) {
+      const s0 = R.float(1.04, 1.08), s1 = s0 + R.float(0.14, 0.26), tilt = R.float(0.02, 0.05) * R.sign();
+      return (t, u, o) => {
+        const s = lerp(s0, s1, u * 0.5 + u * u * 0.5), f = framing(P, s, lerp(P.face.x, 0.5, u), lerp(P.face.y, 0.45, u));
+        o.s = s; o.x = f.x + 0.002 * vnoise(t * 30, P.nsA); o.y = f.y + 0.002 * vnoise(t * 30, P.nsB); o.r = tilt * u + 0.004 * vnoise(t * 2, P.nsC);
+      };
+    }
+  }
+};
+
+const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+/** آیا عکسِ چرخیده/بزرگ‌شده/جابه‌جاشده کل کادر رو می‌پوشونه؟ */
+function coverOK(W, H, s, r, tx, ty) {
+  const c = Math.cos(r), sn = Math.sin(r);
+  for (let i = 0; i < 4; i++) {
+    const px = CORNERS[i][0] * W / 2 - tx, py = CORNERS[i][1] * H / 2 - ty;
+    if (Math.abs(px * c + py * sn) > (s * W) / 2 + 0.5 || Math.abs(-px * sn + py * c) > (s * H) / 2 + 0.5) return false;
+  }
+  return true;
+}
+
+/** وضعیت نهایی دوربین در لحظه‌ی t (همیشه کل کادر پوشیده می‌شه) */
+function resolveCam(P, t, o) {
+  const c = P.camRaw;
+  c.s = 1; c.x = 0; c.y = 0; c.r = 0;
+  P.cam(t, clamp(t / P.dur, 0, 1), c);
+  let x = c.x, y = c.y, r = c.r;
+  if (P.shake) {
+    x += P.shake * 0.0035 * fbm(t * 1.7, P.nsA);
+    y += P.shake * 0.0035 * fbm(t * 1.3, P.nsB);
+    r += P.shake * 0.004 * fbm(t * 1.1, P.nsC);
+  }
+  const W = P.W, H = P.H, ar = Math.max(W / H, H / W);
+  let s = clamp(c.s, 1, P.sMax);
+  s = Math.max(s, (Math.abs(Math.cos(r)) + ar * Math.abs(Math.sin(r))) * 1.002);
+  let tx = x * W, ty = y * H;
+  if (!coverOK(W, H, s, r, tx, ty)) {
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 9; i++) {
+      const m = (lo + hi) / 2;
+      if (coverOK(W, H, s, r, tx * m, ty * m)) lo = m; else hi = m;
+    }
+    tx *= lo; ty *= lo;
+  }
+  o.s = s; o.r = r; o.tx = tx; o.ty = ty;
+  return o;
+}
+
+/** جای بیضی صورت روی صفحه با توجه به دوربین */
+function faceOnScreen(P, cam, f) {
+  const c = Math.cos(cam.r), sn = Math.sin(cam.r);
+  const qx = (P.face.x - 0.5) * P.W * cam.s, qy = (P.face.y - 0.5) * P.H * cam.s;
+  const k = 1 + 0.3 * Math.abs(sn);
+  f.x = P.W / 2 + cam.tx + qx * c - qy * sn;
+  f.y = P.H / 2 + cam.ty + qx * sn + qy * c;
+  f.rx = P.face.rx * P.W * cam.s * k;
+  f.ry = P.face.ry * P.H * cam.s * k;
+}
+
+/* ---------------------------------------------------------------------
+   رنگ‌بندی (یک‌بار روی بوم پایه) و محوکردن پس‌زمینه (حالت پرتره)
+   --------------------------------------------------------------------- */
+const LOOKS = {
+  natural: { title: 'طبیعی', sat: 1.05, con: 1.05 },
+  warm: { title: 'گرم و سینمایی', sat: 1.08, con: 1.08, sh: [0.02, 0, -0.02], hi: [0.05, 0.015, -0.04] },
+  teal: { title: 'رنگ‌بندی سینمایی', sat: 1.1, con: 1.12, sh: [-0.03, 0.02, 0.05], hi: [0.06, 0.02, -0.05] },
+  vivid: { title: 'رنگارنگ', sat: 1.3, con: 1.1 },
+  film: { title: 'فیلم قدیمی', sat: 0.9, con: 0.96, fade: 0.05, sh: [0, 0.01, 0.025], hi: [0.035, 0.012, -0.03] },
+  cool: { title: 'سرد و شبانه', sat: 0.92, con: 1.1, sh: [-0.01, 0.01, 0.04], hi: [-0.03, 0, 0.05] },
+  noir: { title: 'سیاه‌وسفید', gray: true, sat: 0, con: 1.2 },
+  sepia: { title: 'سپیا', gray: true, sat: 0, con: 1.05, mul: [1.07, 0.97, 0.78] },
+  night: { title: 'تاریک و ترسناک', sat: 0.7, con: 1.15, bright: -0.08, sh: [-0.02, 0, 0.05] },
+  dream: { title: 'رویایی', sat: 1.05, con: 0.96, bright: 0.03, hi: [0.04, 0, 0.03] }
+};
+
+function gradeCanvas(c, L) {
+  const g = ctx2d(c), img = g.getImageData(0, 0, c.width, c.height), d = img.data;
+  const sat = L.sat === undefined ? 1 : L.sat, con = L.con || 1, br = L.bright || 0, fade = L.fade || 0;
+  const sh = L.sh || [0, 0, 0], hi = L.hi || [0, 0, 0], mul = L.mul || [1, 1, 1];
+  const lut = [new Uint8ClampedArray(256), new Uint8ClampedArray(256), new Uint8ClampedArray(256)];
+  for (let ch = 0; ch < 3; ch++) {
+    for (let v = 0; v < 256; v++) {
+      let x = (v / 255 - 0.5) * con + 0.5 + br;
+      x += sh[ch] * (1 - x) * (1 - x) + hi[ch] * x * x;
+      x = fade + x * (1 - fade);
+      lut[ch][v] = Math.round(clamp(x * mul[ch], 0, 1) * 255);
+    }
+  }
+  const idx = (v) => (v < 0 ? 0 : v > 255 ? 255 : (v + 0.5) | 0);
+  const gray = !!L.gray;
+  for (let i = 0; i < d.length; i += 4) {
+    let r = d[i], gr = d[i + 1], b = d[i + 2];
+    const l = 0.299 * r + 0.587 * gr + 0.114 * b;
+    if (gray) { r = l; gr = l; b = l; }
+    else if (sat !== 1) { r = l + (r - l) * sat; gr = l + (gr - l) * sat; b = l + (b - l) * sat; }
+    d[i] = lut[0][idx(r)]; d[i + 1] = lut[1][idx(gr)]; d[i + 2] = lut[2][idx(b)];
+  }
+  g.putImageData(img, 0, 0);
+}
+
+/** تاری نرم (کوچک‌کردن شدید و بزرگ‌کردن مرحله‌ای) */
+function blurSoft(src, f) {
+  const W = src.width, H = src.height;
+  let cur = scaleImage(src, W, H, Math.max(4, W / f), Math.max(4, H / f));
+  while (cur.width < W) {
+    const nw = Math.min(W, Math.round(cur.width * 1.6)), nh = Math.min(H, Math.round(cur.height * 1.6));
+    const n = makeCanvas(nw, nh), ng = ctx2d(n);
+    ng.imageSmoothingEnabled = true;
+    ng.imageSmoothingQuality = 'high';
+    ng.drawImage(cur, 0, 0, cur.width, cur.height, 0, 0, nw, nh);
+    releaseCanvas(cur);
+    cur = n;
+  }
+  const out = makeCanvas(W, H), og = ctx2d(out);
+  og.imageSmoothingEnabled = true;
+  og.imageSmoothingQuality = 'high';
+  og.drawImage(cur, 0, 0, cur.width, cur.height, 0, 0, W, H);
+  releaseCanvas(cur);
+  return out;
+}
+
+/** حالت پرتره: دور صورت کاملاً شفاف می‌مونه و هرچی دورتر، تارتر می‌شه */
+function bokehCanvas(base, face, strength) {
+  const W = base.width, H = base.height;
+  const bl = blurSoft(base, 14), bg = ctx2d(bl);
+  const sharp = cloneCanvas(base), sg = ctx2d(sharp);
+  const cx = face.x * W, cy = face.y * H, rr = Math.max(face.rx * W, face.ry * H);
+  sg.globalCompositeOperation = 'destination-in';
+  const grd = sg.createRadialGradient(cx, cy, rr * 1.15, cx, cy, rr * 3.4);
+  grd.addColorStop(0, 'rgba(0,0,0,1)');
+  grd.addColorStop(1, `rgba(0,0,0,${1 - strength})`);
+  sg.fillStyle = grd;
+  sg.fillRect(0, 0, W, H);
+  bg.drawImage(sharp, 0, 0);
+  releaseCanvas(sharp);
+  return bl;
+}
+
+/** برش وسط به نسبت کادر خروجی + کوچک‌کردن باکیفیت */
+function cropScale(source, tw, th) {
+  const sw = source.width, sh = source.height, ta = tw / th, sa = sw / sh;
+  let cx = 0, cy = 0, cw = sw, ch = sh;
+  if (sa > ta * 1.001) { cw = Math.max(1, Math.round(sh * ta)); cx = Math.round((sw - cw) / 2); }
+  else if (sa < ta / 1.001) { ch = Math.max(1, Math.round(sw / ta)); cy = Math.round((sh - ch) / 2); }
+  let part = source, owned = false;
+  if (cw !== sw || ch !== sh) {
+    part = makeCanvas(cw, ch);
+    ctx2d(part).drawImage(source, cx, cy, cw, ch, 0, 0, cw, ch);
+    owned = true;
+  }
+  const out = scaleImage(part, cw, ch, tw, th);
+  if (owned) releaseCanvas(part);
+  return { canvas: out, cw, ch };
+}
+
+/** اندازه‌ی ویدیو بر اساس ضلع کوتاه (زوج، برای H.264) و نسبت عکس */
+function clipSize(source, shortSide) {
+  const a = clamp(source.width / source.height, 9 / 16, 16 / 9);
+  const W = a >= 1 ? Math.round(shortSide * a) : shortSide;
+  const H = a >= 1 ? shortSide : Math.round(shortSide / a);
+  return { W: W - (W % 2), H: H - (H % 2) };
+}
+
+/* ---------------------------------------------------------------------
+   رسم یک فریم کلیپ
+   --------------------------------------------------------------------- */
+const CLIP_E = {
+  W: 0, H: 0, t: 0, u: 0, frame: 0, top: 0, bottom: 0, hit: 0, pulse: 0, beatN: 0,
+  face: { x: 0, y: 0, rx: 0, ry: 0 },
+  cam: null
+};
+
+function drawBaseWith(P, g, cam) {
+  g.save();
+  g.translate(P.W / 2 + cam.tx, P.H / 2 + cam.ty);
+  g.rotate(cam.r);
+  g.scale(cam.s, cam.s);
+  g.drawImage(P.base, -P.W / 2, -P.H / 2, P.W, P.H);
+  g.restore();
+}
+
+function drawClipFrame(P, g, t, frame) {
+  const W = P.W, H = P.H;
+  t = clamp(t, 0, P.dur);
+  if (P.stepFps) t = Math.floor(t * P.stepFps) / P.stepFps;
+  g.globalCompositeOperation = 'source-over';
+  g.globalAlpha = 1;
+  g.shadowBlur = 0;
+  g.shadowColor = 'transparent';
+  const cam = resolveCam(P, t, P.camOut);
+  let n = 1;
+  if (!P.world) {
+    const prev = resolveCam(P, Math.max(0, t - 1 / 60), P.camPrev);
+    const mv = Math.abs(cam.tx - prev.tx) + Math.abs(cam.ty - prev.ty) + (Math.abs(cam.s - prev.s) + Math.abs(cam.r - prev.r)) * 0.5 * Math.max(W, H);
+    n = mv > 7 && !P.noBlur ? clamp(Math.ceil(mv / 7), 2, 5) : 1;
+  }
+  if (P.world) {
+    P.world(g, t);
+  } else if (n === 1) {
+    drawBaseWith(P, g, cam);
+  } else {
+    for (let j = 0; j < n; j++) {
+      const cj = j === 0 ? cam : resolveCam(P, Math.max(0, t - (j * (1 / 60)) / n), P.camTmp);
+      g.globalAlpha = 1 / (j + 1);
+      drawBaseWith(P, g, cj);
+    }
+    g.globalAlpha = 1;
+  }
+  const E = CLIP_E;
+  E.W = W; E.H = H; E.t = t; E.u = t / P.dur; E.cam = cam;
+  E.frame = frame === undefined ? Math.floor(t * CLIP.FPS) : frame;
+  if (P.faceFn) P.faceFn(t, E.face); else faceOnScreen(P, cam, E.face);
+  E.top = P.barH ? P.barH * easeOut(t / 0.7) : 0;
+  E.bottom = H - E.top;
+  let hit = 0;
+  for (let i = 0; i < P.hits.length; i++) {
+    const h = P.hits[i], d = t - h.t;
+    if (d >= 0 && d < 1.2) hit = Math.max(hit, Math.exp(-d * (h.big ? 5 : 8)) * (h.big ? 1 : 0.7));
+  }
+  E.hit = hit;
+  E.pulse = Math.exp(-((t / P.spb) % 1) * 7);
+  E.beatN = Math.floor(t / P.spb);
+  const skip = P.skipKinds;
+  for (let i = 0; i < P.layers.length; i++) {
+    const L = P.layers[i];
+    if (skip && skip[L.kind]) continue;
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+    L.draw(g, t, E);
+  }
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
+  const fa = Math.max(P.fadeIn ? 1 - t / P.fadeIn : 0, P.fadeOut ? 1 - (P.dur - t) / P.fadeOut : 0);
+  if (fa > 0.003) {
+    g.fillStyle = `rgba(0,0,0,${Math.min(1, fa)})`;
+    g.fillRect(0, 0, W, H);
+  }
+}
+
+/* =====================================================================
+   CLIP ENGINE (۲/۵) — لایه‌های تصویری روی کلیپ
+   kind='light': نور و بافت (کل کادر)  |  kind='obj': متن، ایموجی و شکل‌ها (همیشه از صورت دور می‌مونن)
+   ===================================================================== */
+const FACE_PAD = 1.12;
+
+/** ۱ = دور از صورت، ۰ = روی صورت (r شعاع خود شیئه) */
+function awayFromFace(E, x, y, r) {
+  const f = E.face;
+  const dx = (x - f.x) / (f.rx * FACE_PAD + r), dy = (y - f.y) / (f.ry * FACE_PAD + r);
+  return sstep(0.95, 1.3, Math.hypot(dx, dy));
+}
+
+/**
+ * جای متن: بالا یا پایین صورت (بیرون از بیضی). اگه جا کم بود کوچیک می‌شه و اگه خیلی کم بود پنهان.
+ * st حالت قبلیه تا سمت متن هر فریم عوض نشه.
+ */
+function slotFor(E, h, pref, st) {
+  const f = E.face, m = E.H * 0.025;
+  const topY = E.top + m, botY = E.bottom - m;
+  const freeTop = f.y - f.ry * FACE_PAD - topY, freeBot = botY - (f.y + f.ry * FACE_PAD);
+  const fits = (sd) => (sd === 'top' ? freeTop : freeBot) >= h;
+  let side = st.side || pref || 'bottom';
+  if (!fits(side)) {
+    const other = side === 'top' ? 'bottom' : 'top';
+    side = fits(other) ? other : (freeTop > freeBot ? 'top' : 'bottom');
+  }
+  st.side = side;
+  const sc = clamp((side === 'top' ? freeTop : freeBot) / h, 0, 1);
+  return { y: side === 'top' ? topY + (h * sc) / 2 : botY - (h * sc) / 2, scale: sc };
+}
+
+const addLayer = (P, order, kind, draw) => { P.layers.push({ order, kind, draw }); };
+
+/** اسپرایت ایموجی با حافظه‌ی موقت (برای هر پلن) */
+function emojiOf(P, ch, px) {
+  const key = `${ch}|${px}`;
+  let sp = P.emo.get(key);
+  if (!sp) { sp = emojiSprite(ch, px); P.emo.set(key, sp); P.res.push(sp.canvas); }
+  return sp;
+}
+
+function captionSprite(P, style, text, accent) {
+  const W = P.W, H = P.H;
+  let o;
+  if (style === 'sub') o = { maxW: W * 0.84, maxH: H * 0.12, px: H * 0.04, minPx: H * 0.024, weight: 700, maxLines: 2, fill: '#fff', box: 'rgba(0,0,0,0.58)' };
+  else if (style === 'trailer') o = { maxW: W * 0.86, maxH: H * 0.13, px: H * 0.05, minPx: H * 0.028, weight: 700, maxLines: 2, fill: '#fff', glow: accent || 'rgba(255,255,255,0.85)' };
+  else if (style === 'neon') o = { maxW: W * 0.88, maxH: H * 0.14, px: H * 0.062, minPx: H * 0.03, weight: 900, maxLines: 2, fill: '#fff', glow: accent || '#ff3df0', stroke: accent || '#ff3df0', strokeK: 0.08 };
+  else o = { maxW: W * 0.92, maxH: H * 0.16, px: H * 0.07, minPx: H * 0.03, weight: 900, maxLines: 2, fill: accent || '#fff', stroke: '#000', strokeK: 0.2 };
+  const sp = textSprite(text, o);
+  P.res.push(sp.canvas);
+  return sp;
+}
+
+/* ---------------------------------------------------------------------
+   لایه‌های نور و بافت
+   --------------------------------------------------------------------- */
+function lyVignette(P, o) {
+  const W = P.W, H = P.H, c = spriteCanvas(W, H), g = c.getContext('2d');
+  const grd = g.createRadialGradient(W / 2, H * 0.46, Math.min(W, H) * 0.26, W / 2, H / 2, Math.hypot(W, H) * 0.56);
+  grd.addColorStop(0, 'rgba(0,0,0,0)');
+  grd.addColorStop(1, `rgba(0,0,0,${o.k || 0.75})`);
+  g.fillStyle = grd;
+  g.fillRect(0, 0, W, H);
+  P.res.push(c);
+  addLayer(P, 10, 'light', (g2, t, E) => {
+    g2.globalAlpha = Math.min(1, o.a * (1 + (o.pulse ? 0.3 * E.pulse : 0)));
+    g2.drawImage(c, 0, 0);
+  });
+}
+
+function lyGrain(P, o) {
+  const N = 192, tiles = [], pats = [];
+  for (let k = 0; k < 3; k++) {
+    const c = spriteCanvas(N, N), g = c.getContext('2d'), img = g.createImageData(N, N), d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = 128 + (hash1(i + k * 977, P.nsA) - 0.5) * 230;
+      d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    tiles.push(c); P.res.push(c);
+  }
+  addLayer(P, 12, 'light', (g, t, E) => {
+    const k = E.frame % 3;
+    if (!pats[k]) pats[k] = g.createPattern(tiles[k], 'repeat');
+    const ox = Math.floor(hash1(E.frame, 11) * N), oy = Math.floor(hash1(E.frame, 23) * N);
+    g.save();
+    g.globalCompositeOperation = 'overlay';
+    g.globalAlpha = o.a;
+    g.translate(-ox, -oy);
+    g.fillStyle = pats[k];
+    g.fillRect(ox, oy, E.W, E.H);
+    g.restore();
+  });
+}
+
+function lyLetterbox(P, o) {
+  P.barH = Math.round(P.H * (o.h || 0.1));
+  addLayer(P, 45, 'light', (g, t, E) => {
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, E.W, E.top);
+    g.fillRect(0, E.bottom, E.W, E.H - E.bottom);
+  });
+}
+
+function lyLeaks(P, R, o) {
+  const n = R.int(2, 3), blobs = [];
+  for (let i = 0; i < n; i++) {
+    blobs.push({ side: i % 2 ? 1 : -1, y0: R.float(0.1, 0.9), hue: o.hues ? R.pick(o.hues) : R.float(8, 48), sp: R.float(0.08, 0.22), ph: R.float(0, TAU), r: R.float(0.38, 0.62) });
+  }
+  addLayer(P, 14, 'light', (g, t, E) => {
+    g.globalCompositeOperation = 'screen';
+    for (const b of blobs) {
+      const x = b.side < 0 ? -E.W * 0.06 : E.W * 1.06, y = (b.y0 + 0.14 * Math.sin(t * b.sp * TAU + b.ph)) * E.H, rad = b.r * E.H;
+      const a = o.a * (0.65 + 0.35 * Math.sin(t * b.sp * TAU * 1.7 + b.ph)) * (1 + 0.5 * E.hit) * awayFromFace(E, x, y, rad * 0.45);
+      if (a <= 0.004) continue;
+      const grd = g.createRadialGradient(x, y, 0, x, y, rad);
+      grd.addColorStop(0, `hsla(${b.hue},95%,58%,${Math.min(1, a)})`);
+      grd.addColorStop(1, `hsla(${b.hue},95%,50%,0)`);
+      g.fillStyle = grd;
+      g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+  });
+}
+
+/** نورهای صحنه‌ی پارتی: چهار منبع نور رنگی توی گوشه‌ها */
+function lyLights(P, o) {
+  addLayer(P, 15, 'light', (g, t, E) => {
+    g.globalCompositeOperation = 'screen';
+    for (let i = 0; i < 4; i++) {
+      const x = (i % 2 ? 1.02 : -0.02) * E.W + Math.sin(t * 0.9 + i) * E.W * 0.05;
+      const y = (i < 2 ? 0.02 : 0.98) * E.H + Math.cos(t * 1.1 + i * 2) * E.H * 0.05, rad = E.H * 0.55;
+      const a = o.a * (0.55 + 0.45 * E.pulse) * awayFromFace(E, x, y, rad * 0.4);
+      if (a <= 0.004) continue;
+      const hue = (t * 70 + i * 90 + o.h0) % 360;
+      const grd = g.createRadialGradient(x, y, 0, x, y, rad);
+      grd.addColorStop(0, `hsla(${hue},100%,60%,${Math.min(1, a)})`);
+      grd.addColorStop(1, `hsla(${hue},100%,55%,0)`);
+      g.fillStyle = grd;
+      g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+  });
+}
+
+function lyFlash(P, o) {
+  addLayer(P, 20, 'light', (g, t, E) => {
+    let f = 0;
+    for (const h of P.hits) {
+      if (!h.flash) continue;
+      const d = t - h.t;
+      if (d >= 0 && d < 0.6) f = Math.max(f, Math.exp(-d * (h.big ? 9 : 14)));
+    }
+    if (f > 0.02) { g.fillStyle = `rgba(${o.rgb || '255,255,255'},${Math.min(0.9, o.a * f)})`; g.fillRect(0, 0, E.W, E.H); }
+  });
+}
+
+/** نوار ویدیویی قدیمی: خط‌های اسکن، نوار ردیابی و نویز لبه‌ها */
+function lyScan(P, o) {
+  const W = P.W, H = P.H, c = spriteCanvas(W, H), g = c.getContext('2d');
+  const step = Math.max(3, Math.round(H / 240));
+  g.fillStyle = 'rgba(0,0,0,0.2)';
+  for (let y = 0; y < H; y += step) g.fillRect(0, y, W, Math.max(1, Math.round(step / 3)));
+  P.res.push(c);
+  addLayer(P, 16, 'light', (g2, t, E) => {
+    g2.drawImage(c, 0, 0);
+    g2.fillStyle = 'rgba(255,255,255,0.07)';
+    g2.fillRect(0, (1 - ((t * 0.18) % 1)) * E.H, E.W, E.H * 0.05);
+    const th = E.H * 0.035;
+    for (let i = 0; i < 16; i++) {
+      const x = hash1(E.frame * 31 + i, 5) * E.W, w = hash1(E.frame * 17 + i, 9) * E.W * 0.12, top = i % 2 === 0;
+      g2.fillStyle = hash1(E.frame + i, 3) > 0.5 ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.45)';
+      g2.fillRect(x, top ? 0 : E.H - th, w, th * hash1(E.frame + i * 5, 8));
+    }
+  });
+}
+
+function lyFlicker(P, o) {
+  addLayer(P, 17, 'light', (g, t, E) => {
+    const v = hash1(E.frame, 77);
+    if (o.mode === 'film') {
+      const a = (hash1(E.frame, 5) - 0.5) * 2 * o.a;
+      g.fillStyle = a > 0 ? `rgba(0,0,0,${a})` : `rgba(255,255,255,${-a * 0.7})`;
+      g.fillRect(0, 0, E.W, E.H);
+    } else if (v < o.p) {
+      g.fillStyle = `rgba(0,0,0,${o.a * (0.4 + 0.6 * hash1(E.frame, 78))})`;
+      g.fillRect(0, 0, E.W, E.H);
+    }
+  });
+}
+
+/** خش و گرد و غبار فیلم قدیمی (فقط بیرون از صورت) */
+function lyDust(P) {
+  addLayer(P, 18, 'light', (g, t, E) => {
+    const f = E.face;
+    g.fillStyle = 'rgba(255,255,255,0.45)';
+    for (let i = 0; i < 2; i++) {
+      if (hash1(E.frame, 40 + i) > 0.35) continue;
+      const x = hash1(E.frame, 50 + i) * E.W;
+      if (Math.abs(x - f.x) < f.rx * 1.25) continue;
+      const y0 = hash1(E.frame, 60 + i) * E.H * 0.5;
+      g.fillRect(x, y0, Math.max(1, E.W * 0.0015), E.H * (0.2 + 0.5 * hash1(E.frame, 70 + i)));
+    }
+    for (let i = 0; i < 9; i++) {
+      const x = hash1(E.frame * 13 + i, 81) * E.W, y = hash1(E.frame * 7 + i, 82) * E.H, r = 1 + hash1(E.frame + i, 83) * E.H * 0.004;
+      const a = awayFromFace(E, x, y, r);
+      if (a < 0.05) continue;
+      g.globalAlpha = 0.5 * a;
+      g.fillStyle = i % 2 ? '#fff' : '#111';
+      g.fillRect(x, y, r * 2, r * 2);
+    }
+    g.globalAlpha = 1;
+  });
+}
+
+/* ---------------------------------------------------------------------
+   لایه‌های شیء: کانفتی، ایموجی، ستاره‌ها
+   --------------------------------------------------------------------- */
+function lyConfetti(P, R, o) {
+  const bursts = o.times.map((t0) => {
+    const side = o.mode === 'rain' ? 0 : R.pick([-1, 1]);
+    const n = R.int(o.n || 34, (o.n || 34) + 30), ps = [];
+    for (let i = 0; i < n; i++) {
+      const ang = side < 0 ? R.float(-1.4, -0.7) : R.float(-2.45, -1.75);
+      const v = R.float(0.9, 1.7);
+      ps.push({
+        x0: side === 0 ? R.float(0.02, 0.98) : (side < 0 ? 0.04 : 0.96), y0: side === 0 ? R.float(-0.12, -0.02) : 1.03,
+        vx: side === 0 ? R.float(-0.08, 0.08) : Math.cos(ang) * v, vy: side === 0 ? R.float(0.05, 0.3) : Math.sin(ang) * v,
+        sp: R.float(-9, 9), fl: R.float(5, 12), col: rgba(hsl2rgb(R.float(0, 360), 0.9, 0.58)),
+        w: R.float(0.013, 0.026), h: R.float(0.006, 0.013), circ: R.chance(0.25), delay: R.float(0, 0.14), sw: R.float(0.5, 1.6)
+      });
+    }
+    return { t0, ps };
+  });
+  const K = 1.6, VT = 0.3;
+  addLayer(P, 50, 'obj', (g, t, E) => {
+    const W = E.W, H = E.H;
+    for (const b of bursts) {
+      const tau0 = t - b.t0;
+      if (tau0 < 0 || tau0 > 3.4) continue;
+      for (const p of b.ps) {
+        const tau = tau0 - p.delay;
+        if (tau < 0) continue;
+        const e = (1 - Math.exp(-K * tau)) / K;
+        const x = p.x0 * W + p.vx * H * e + Math.sin(tau * 3 * p.sw) * W * 0.008;
+        const y = p.y0 * H + (p.vy - VT) * H * e + VT * H * tau;
+        if (y > H * 1.05 || x < -20 || x > W + 20) continue;
+        const sz = p.w * H, a = (1 - sstep(2.6, 3.4, tau0)) * (0.22 + 0.78 * awayFromFace(E, x, y, sz));
+        if (a < 0.03) continue;
+        const rot = p.sp * tau, fl = Math.cos(p.fl * tau);
+        g.setTransform(Math.cos(rot), Math.sin(rot), -Math.sin(rot) * fl, Math.cos(rot) * fl, x, y);
+        g.globalAlpha = a;
+        g.fillStyle = p.col;
+        if (p.circ) { g.beginPath(); g.arc(0, 0, sz * 0.4, 0, TAU); g.fill(); }
+        else g.fillRect(-sz / 2, -p.h * H / 2, sz, p.h * H);
+      }
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+  });
+}
+
+/** ایموجی‌هایی که از پایین می‌رن بالا (کنار کادر) */
+function lyFloaters(P, R, o) {
+  const items = [];
+  for (let i = 0; i < o.n; i++) {
+    const sp = emojiOf(P, R.pick(o.chars), Math.round(P.H * R.float(o.size[0], o.size[1])));
+    items.push({ sp, t0: R.float(0.3, Math.max(0.5, P.dur - 1.5)), life: R.float(2.2, 3.4), lane: R.chance(0.5) ? R.float(0.05, 0.2) : R.float(0.8, 0.95), ph: R.float(0, TAU), rise: R.float(0.22, 0.4) });
+  }
+  addLayer(P, 52, 'obj', (g, t, E) => {
+    for (const it of items) {
+      const tau = t - it.t0;
+      if (tau < 0 || tau > it.life) continue;
+      const x = (it.lane + 0.025 * Math.sin(tau * 2.2 + it.ph)) * E.W, y = E.H * 1.06 - tau * it.rise * E.H;
+      const a = sstep(0, 0.25, tau) * (1 - sstep(it.life - 0.5, it.life, tau)) * awayFromFace(E, x, y, it.sp.w / 2);
+      drawSprite(g, it.sp, x, y, 0.8 + 0.25 * easeOutBack(tau / 0.4), 0.2 * Math.sin(tau * 3 + it.ph), a);
+    }
+  });
+}
+
+/** ایموجی‌های واکنش که دور سر پدیدار می‌شن (دنبال صورت می‌رن ولی روش نمی‌افتن) */
+function lyPops(P, R, o) {
+  const items = o.times.map((t0) => ({
+    sp: emojiOf(P, R.pick(o.chars), Math.round(P.H * R.float(o.size[0], o.size[1]))),
+    t0, t1: t0 + R.float(1.0, 1.7), ang: R.float(0, TAU), dist: R.float(1.35, 1.7), ph: R.float(0, TAU)
+  }));
+  addLayer(P, 56, 'obj', (g, t, E) => {
+    const f = E.face;
+    for (const it of items) {
+      if (t < it.t0 || t > it.t1) continue;
+      const tau = t - it.t0, m = it.sp.w * 0.4;
+      let x = f.x + Math.cos(it.ang) * (f.rx * it.dist + it.sp.w * 0.3);
+      let y = f.y + Math.sin(it.ang) * (f.ry * it.dist + it.sp.h * 0.3) - 0.01 * E.H * Math.sin(tau * 5 + it.ph);
+      x = clamp(x, m, E.W - m);
+      y = clamp(y, E.top + m, E.bottom - m);
+      const env = popEnv(t, it.t0, it.t1, 0.3, 0.2);
+      drawSprite(g, it.sp, x, y, env, 0.25 * Math.sin(tau * 6 + it.ph) * Math.exp(-tau * 1.5), Math.min(1, env * 1.4) * awayFromFace(E, x, y, it.sp.w * 0.3));
+    }
+  });
+}
+
+function lySparkles(P, R, o) {
+  const sp = sparkleSprite(P.H * 0.06, o.color);
+  P.res.push(sp.canvas);
+  const items = [];
+  for (let i = 0; i < o.n; i++) items.push({ ang: R.float(0, TAU), dist: R.float(1.3, 2.0), ph: R.float(0, TAU), fr: R.float(2, 5), sz: R.float(0.5, 1.2) });
+  addLayer(P, 54, 'obj', (g, t, E) => {
+    const f = E.face;
+    for (const it of items) {
+      const x = clamp(f.x + Math.cos(it.ang) * f.rx * it.dist, 8, E.W - 8), y = clamp(f.y + Math.sin(it.ang) * f.ry * it.dist, E.top + 8, E.bottom - 8);
+      const tw = Math.max(0, Math.sin(t * it.fr + it.ph));
+      drawSprite(g, sp, x, y, it.sz * tw, t * 0.8 + it.ph, tw * awayFromFace(E, x, y, sp.w * 0.3));
+    }
+  });
+}
+
+/* ---------------------------------------------------------------------
+   متن‌ها: کپشن، نوار خبری، تیتر کارت‌ها، دایره و فلش، HUD
+   --------------------------------------------------------------------- */
+/** o.items = [{text, t0, t1, pref}] ؛ o.style: meme | sub | trailer | neon */
+function lyCaptions(P, o) {
+  const items = o.items.map((it) => ({ sp: captionSprite(P, o.style, it.text, o.accent), t0: it.t0, t1: it.t1, pref: it.pref }));
+  addLayer(P, 60, 'obj', (g, t, E) => {
+    for (const it of items) {
+      if (t < it.t0 || t > it.t1) continue;
+      const env = popEnv(t, it.t0, it.t1, 0.28, 0.2), slot = slotFor(E, it.sp.h, it.pref, it);
+      const vis = sstep(0.42, 0.6, slot.scale);
+      if (vis <= 0) continue;
+      const wob = o.wobble ? Math.sin((t - it.t0) * 9) * 0.02 * Math.exp(-(t - it.t0) * 3) : 0;
+      drawSprite(g, it.sp, E.W / 2, slot.y, env * slot.scale * (1 + (o.beat ? 0.04 * E.pulse : 0)), wob, Math.min(1, env * 1.5) * vis);
+    }
+  });
+}
+
+/** کارت‌های تمام‌صفحه با متن (مثل تیزر فیلم و فیلم صامت) */
+function lyCards(P, o) {
+  const cards = o.cards.map((c) => {
+    const sp = textSprite(c.text, { maxW: P.W * 0.84, maxH: P.H * 0.3, px: P.H * (c.big ? 0.08 : 0.055), minPx: P.H * 0.03, weight: c.big ? 900 : 700, maxLines: 3, fill: c.fill || '#fff', glow: c.glow });
+    P.res.push(sp.canvas);
+    return { t0: c.t0, t1: c.t1, sp, bg: c.bg || '#000' };
+  });
+  addLayer(P, 90, 'light', (g, t, E) => {
+    for (const c of cards) {
+      if (t < c.t0 || t > c.t1) continue;
+      const a = sstep(c.t0, c.t0 + 0.2, t) * (1 - sstep(c.t1 - 0.25, c.t1, t));
+      g.globalAlpha = a;
+      g.fillStyle = c.bg;
+      g.fillRect(0, 0, E.W, E.H);
+      drawSprite(g, c.sp, E.W / 2, E.H / 2, 0.94 + 0.06 * clamp((t - c.t0) / (c.t1 - c.t0), 0, 1), 0, a);
+      g.globalAlpha = 1;
+    }
+  });
+}
+
+function lyLowerThird(P, o) {
+  const W = P.W, H = P.H, bh = Math.round(H * 0.075);
+  const head = textSprite(o.text, { maxW: W * 0.66, maxH: bh * 0.86, px: bh * 0.44, minPx: bh * 0.26, weight: 800, maxLines: 2, fill: '#fff' });
+  const tag = textSprite(o.tag || 'فوری', { maxW: W * 0.2, maxH: bh * 0.8, px: bh * 0.5, minPx: bh * 0.3, weight: 900, maxLines: 1, fill: '#fff' });
+  P.res.push(head.canvas, tag.canvas);
+  const tagW = Math.round(tag.w + bh * 0.4);
+  addLayer(P, 62, 'obj', (g, t, E) => {
+    if (t < o.t0 || t > o.t1) return;
+    const f = E.face, limit = E.bottom - (o.reserve || 0), free = limit - (f.y + f.ry * FACE_PAD);
+    const vis = sstep(0.85, 1.2, free / (bh * 1.2));
+    if (vis <= 0) return;
+    const slide = (1 - easeOut((t - o.t0) / 0.45) + easeOut(clamp((t - (o.t1 - 0.35)) / 0.35, 0, 1))) * E.W;
+    const x0 = E.W * 0.04 + slide, x1 = E.W * 0.96 + slide, y = limit - bh * 1.18;
+    g.globalAlpha = vis;
+    g.fillStyle = 'rgba(8,16,48,0.93)';
+    g.fillRect(x0, y, x1 - x0 - tagW, bh);
+    g.fillStyle = o.color || '#d8141b';
+    g.fillRect(x1 - tagW, y, tagW, bh);
+    g.fillRect(x0, y + bh - Math.max(2, bh * 0.06), x1 - x0, Math.max(2, bh * 0.06));
+    drawSprite(g, tag, x1 - tagW / 2, y + bh / 2, 1, 0, 1);
+    drawSprite(g, head, (x0 + x1 - tagW) / 2, y + bh / 2, 1, 0, 1);
+    g.globalAlpha = 1;
+  });
+}
+
+function lyTicker(P, o) {
+  const H = P.H, th = Math.round(H * 0.045);
+  const sp = textSprite(o.text, { maxW: 9000, maxH: th, px: th * 0.62, minPx: th * 0.3, weight: 700, maxLines: 1, fill: '#fff' });
+  P.res.push(sp.canvas);
+  P.tickerH = th;
+  addLayer(P, 64, 'obj', (g, t, E) => {
+    const y = E.bottom - th;
+    g.fillStyle = 'rgba(8,16,48,0.94)';
+    g.fillRect(0, y, E.W, th);
+    g.fillStyle = o.color || '#ffd400';
+    g.fillRect(0, y, E.W, Math.max(2, th * 0.08));
+    g.save();
+    g.beginPath();
+    g.rect(0, y, E.W, th);
+    g.clip();
+    const x = -sp.w + ((t * E.H * 0.16) % (sp.w + E.W));   // فارسی راست‌به‌چپه، پس متن از چپ به راست می‌ره
+    drawSprite(g, sp, x + sp.w / 2, y + th / 2 + th * 0.04, 1, 0, 1);
+    g.restore();
+  });
+}
+
+/** نشان گوشه (زنده، REC و...)؛ o.texts = متن هر ثانیه (اختیاری) */
+function lyBadge(P, o) {
+  const make = (text) => {
+    const sp = textSprite(text, { maxW: P.W * 0.46, maxH: P.H * 0.06, px: P.H * 0.03, minPx: P.H * 0.02, weight: 800, maxLines: 1, fill: '#fff', box: o.color || 'rgba(214,28,28,0.95)' });
+    P.res.push(sp.canvas);
+    return sp;
+  };
+  const sps = o.texts ? o.texts.map(make) : [make(o.text)];
+  addLayer(P, 66, 'obj', (g, t, E) => {
+    const sp = sps[Math.min(sps.length - 1, Math.floor(t))];
+    const x = o.corner === 'tl' ? sp.w / 2 + E.W * 0.03 : E.W - sp.w / 2 - E.W * 0.03, y = E.top + sp.h / 2 + E.H * 0.025;
+    const blink = o.blink ? (Math.floor(t * 1.6) % 2 ? 0.55 : 1) : 1;
+    drawSprite(g, sp, x, y, 1, 0, blink * awayFromFace(E, x, y, sp.h * 0.5) * sstep(0, 0.4, t));
+  });
+}
+
+/** دایره‌ی قرمز دور صورت + فلش و متن («این کیه؟!») */
+function lyRing(P, R, o) {
+  const sp = textSprite(o.text, { maxW: P.W * 0.5, maxH: P.H * 0.12, px: P.H * 0.05, minPx: P.H * 0.03, weight: 900, maxLines: 2, fill: '#ffeb3b', stroke: '#000', strokeK: 0.2 });
+  P.res.push(sp.canvas);
+  const ang = R.pick([-0.8, -2.35, 0.8, 2.35]) + R.float(-0.15, 0.15);
+  addLayer(P, 58, 'obj', (g, t, E) => {
+    if (t < o.t0 || t > o.t1) return;
+    const f = E.face, k = easeOut((t - o.t0) / 0.55), fade = 1 - sstep(o.t1 - 0.25, o.t1, t);
+    const rx = f.rx * 1.3, ry = f.ry * 1.3, ca = Math.cos(ang), sa = Math.sin(ang), m = E.H * 0.03;
+    g.save();
+    g.globalAlpha = fade;
+    g.strokeStyle = '#ff2b2b';
+    g.lineWidth = Math.max(3, E.H * 0.008);
+    g.lineCap = 'round';
+    g.shadowColor = 'rgba(0,0,0,0.5)';
+    g.shadowBlur = E.H * 0.01;
+    g.beginPath();
+    g.ellipse(f.x, f.y, rx, ry, 0, -Math.PI / 2, -Math.PI / 2 + TAU * k);
+    g.stroke();
+    const kk = easeOut((t - o.t0 - 0.35) / 0.3);
+    if (kk > 0) {
+      const tx = clamp(f.x + ca * rx * 2.0, m, E.W - m), ty = clamp(f.y + sa * ry * 2.0, E.top + m, E.bottom - m);
+      const hx = f.x + ca * rx * 1.4, hy = f.y + sa * ry * 1.4;
+      const ex = lerp(tx, hx, kk), ey = lerp(ty, hy, kk), dir = Math.atan2(hy - ty, hx - tx), hl = E.H * 0.035;
+      g.beginPath();
+      g.moveTo(tx, ty); g.lineTo(ex, ey);
+      g.moveTo(ex, ey); g.lineTo(ex - Math.cos(dir - 0.5) * hl, ey - Math.sin(dir - 0.5) * hl);
+      g.moveTo(ex, ey); g.lineTo(ex - Math.cos(dir + 0.5) * hl, ey - Math.sin(dir + 0.5) * hl);
+      g.stroke();
+      g.shadowBlur = 0;
+      const px = clamp(tx - ca * sp.w * 0.3, sp.w / 2 + m, E.W - sp.w / 2 - m), py = clamp(ty - sa * sp.h * 0.8, E.top + sp.h / 2 + m, E.bottom - sp.h / 2 - m);
+      drawSprite(g, sp, px, py, popEnv(t, o.t0 + 0.4, o.t1, 0.3, 0.2), 0, fade * awayFromFace(E, px, py, sp.h * 0.4));
+    }
+    g.restore();
+  });
+}
+
+/** نمای «تحلیل پلیسی»: قاب سبز دور صورت و متن‌های پشت‌سرهم */
+function lyHud(P, o) {
+  const sps = o.lines.map((l) => {
+    const sp = textSprite(l.text, { maxW: P.W * 0.7, maxH: P.H * 0.06, px: P.H * 0.032, minPx: P.H * 0.02, weight: 800, maxLines: 1, fill: '#47ff8a', box: 'rgba(0,24,12,0.62)' });
+    P.res.push(sp.canvas);
+    return { sp, t0: l.t0 };
+  });
+  addLayer(P, 59, 'obj', (g, t, E) => {
+    const f = E.face, k = easeOut(t / 0.7), bx = f.rx * (1.35 + 0.8 * (1 - k)), by = f.ry * (1.35 + 0.8 * (1 - k)), L = Math.min(bx, by) * 0.38;
+    g.save();
+    g.globalAlpha = 0.95 * sstep(0, 0.3, t);
+    g.strokeStyle = '#47ff8a';
+    g.lineWidth = Math.max(2, E.H * 0.004);
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(f.x + sx * bx, f.y + sy * by - sy * L);
+      g.lineTo(f.x + sx * bx, f.y + sy * by);
+      g.lineTo(f.x + sx * bx - sx * L, f.y + sy * by);
+      g.stroke();
+    }
+    g.restore();
+    let cur = null;
+    for (const s of sps) if (t >= s.t0) cur = s;
+    if (cur) {
+      const m = E.H * 0.02;
+      const x = clamp(f.x, cur.sp.w / 2 + m, E.W - cur.sp.w / 2 - m), y = clamp(f.y - by - cur.sp.h * 0.8, E.top + cur.sp.h / 2 + m, E.bottom - cur.sp.h / 2 - m);
+      drawSprite(g, cur.sp, x, y, 1, 0, awayFromFace(E, x, y, cur.sp.h * 0.4) * sstep(cur.t0, cur.t0 + 0.2, t));
+    }
+  });
+}
+
+/** جدول امتیاز ورزشی؛ با هر ضربه یه گل اضافه می‌شه */
+function lyScore(P, R, o) {
+  const goals = P.hits.map((h) => ({ t: h.t, us: R.chance(0.8) }));
+  const sps = [];
+  let a = 0, b = 0;
+  const make = (x, y) => {
+    const sp = textSprite(`ما ${toFa(x)} - ${toFa(y)} بقیه`, { maxW: P.W * 0.5, maxH: P.H * 0.06, px: P.H * 0.03, minPx: P.H * 0.02, weight: 900, maxLines: 1, fill: '#fff', box: 'rgba(12,22,60,0.9)' });
+    P.res.push(sp.canvas);
+    return sp;
+  };
+  sps.push(make(0, 0));
+  goals.forEach((gl) => { if (gl.us) a++; else b++; sps.push(make(a, b)); });
+  addLayer(P, 68, 'obj', (g, t, E) => {
+    let n = 0;
+    goals.forEach((gl, i) => { if (t >= gl.t) n = i + 1; });
+    const sp = sps[n], x = sp.w / 2 + E.W * 0.03, y = E.top + sp.h / 2 + E.H * 0.025;
+    const bump = n ? 1 + 0.25 * Math.exp(-(t - goals[n - 1].t) * 6) : 1;
+    drawSprite(g, sp, x, y, bump, 0, awayFromFace(E, x, y, sp.h * 0.5));
+  });
+}
+
+/* =====================================================================
+   CLIP ENGINE (۳/۵) — پلیر کلیپ، بخش‌ها (عکس، صحنه‌ی کارتونی، پوستر) و مونتاژ
+   «عکس زنده می‌شه»: اول خودِ عکس، بعد سرِ همون آدم روی بدن کارتونی توی صحنه‌های مختلف.
+   چهره فقط جابه‌جا و بزرگ/کوچیک می‌شه؛ هیچ‌جا دفرمه نمی‌شه.
+   ===================================================================== */
+Object.assign(LEX, {
+  horror: [
+    'یه صدای عجیب از آشپزخونه میاد... یخچاله', 'چراغ‌ها یهو خاموش شد... قبض برق رو نداده بودیم', 'یه سایه پشت پرده‌ست... بابامه، داره میاد',
+    'در خودش آروم باز شد... باد بود... یا شاید دایی‌جون', 'کسی تو تاریکی نفس می‌کشه... خودمم', 'ساعت ۳ شب. گوشی: «باتری ۱٪»',
+    'صدای پا از طبقه‌ی بالا... همسایه‌ست، داره مبل می‌کشه', 'یه پیام ناشناس اومد: «نون خریدی؟»', 'آینه یه چیزی بهم گفت... «برو بخواب»',
+    'اون یه روحه؟ نه... رختاییه که یادمون رفت جمع کنیم', 'درِ یخچال رو نصفه‌شب باز نکن... چون هیچی توش نیست', 'یه صدا می‌گه «بیا اینجا»... مامانه، ظرف‌ها',
+    'مه غلیظ همه‌جا رو گرفته... بخار قابلمه‌ست', 'قلبم تند می‌زنه... یا شاید چایی زیاد خوردم', 'یه ناله‌ی دور... وای‌فای داره قطع می‌شه',
+    'دستگیره خودش چرخید... بچه‌ی همسایه‌ست', 'ترسناک‌ترین چیز دنیا: «رمز وای‌فای اشتباهه»', 'اینجا چیزی هست که نباید باشه... ظرف‌های کثیف',
+    'یه نفر داره نزدیک می‌شه... پیک پیتزاست! خیالم راحت شد', 'یه صدای مرموز... سوت کتری'
+  ],
+  romance: [
+    'تو رو بیشتر از پیتزا دوست دارم (کمی بیشتر)', 'نگاهت مثل چایی داغه؛ آروم آروم دلم رو گرم می‌کنه', 'عشق یعنی آخرین تیکه‌ی پیتزا رو بدی بهش',
+    'قلبم برای تو می‌زنه، مغزم برای ناهار', 'تو مثل وای‌فای منی؛ بدون تو دنیا قطعه', 'با تو حتی ترافیک هم قشنگه', 'عاشقتم... ولی نه بیشتر از خوابم',
+    'دلم برات تنگ شده، همون‌قدر که برای نون داغ', 'بیا با هم بریم تا ته دنیا... اگه شارژر داشتی', 'تو آخرین شکلات جعبه‌ای',
+    'قول می‌دم همیشه کنارت باشم (تا وقتی گشنه‌م نشده)', 'وقتی می‌خندی، حتی یخچال هم گرم می‌شه', 'تو تنها کسی هستی که حاضرم باهاش پفک تقسیم کنم',
+    'دوستت دارم، تا آخرین باتری گوشی', 'قلب من یه قابلمه‌ست و تو غذای مورد علاقه‌ش', 'با تو هر روز عیده؛ عید هم که نون و پنیره'
+  ],
+  sports: [
+    'گوووول! چه شوتی بود!', 'تماشاگران از جا بلند شدن!', 'چه حرکت تماشایی! تکرار می‌کنیم!', 'داور سوت زد: جریمه به خاطر نخندیدن', 'دروازه‌بان فقط نگاه کرد',
+    'چه پاس قشنگی! بدون توپ ولی قشنگ', 'شوت از راه دور! توپ رفت خونه‌ی همسایه', 'هواداران دارن گریه می‌کنن؛ از خنده', 'کادر فنی: «ما که دستور ندادیم!»',
+    'نیمه‌ی دوم، شروع پفک‌خوری', 'ضربه‌ی پنالتی... و گوووول!', 'بازیکن شماره‌ی ۱۰ مشغول سلفی گرفتنه', 'کاپیتان تیم: آقای بی‌خیالی', 'دوباره سوت داور... ولی این بار مال کتریه'
+  ],
+  species: ['انسان خندان', 'پفک‌خور شمالی', 'چایی‌نوش خاکستری', 'تنبل رایج', 'نون‌دوست جنگلی', 'کباب‌پز حرفه‌ای', 'خواب‌آلوی مرداب', 'سلفی‌باز وحشی', 'یخچال‌گرد کوهستانی', 'بی‌خیال طلایی'],
+  habitat: ['کنار یخچال', 'روی مبل', 'پشت گوشی', 'سر سفره', 'تو صف نونوایی', 'زیر پتو', 'جلوی تلویزیون', 'تو آشپزخونه'],
+  trailer: [
+    'در دنیایی که {thing} همه‌چیزه...', 'این تابستون، {adj} بودن جرم نیست', 'فقط یه راه مونده: {thing}', 'هیچ‌کس نمی‌دونست... ولی حالا {n:2-99} روز تا {thing} مونده',
+    'او برگشته... و گشنه‌ست', 'نبردی که تاریخ رو عوض می‌کنه (و ظرف‌ها رو)', 'یه قهرمان. یه آرزو. یه بشقاب پلو.', 'از سازنده‌ی «{movieKind} {movieTail}»',
+    'وقتی {thing} می‌رسه، هیچ‌چیز مثل قبل نمی‌شه', 'همه‌چی از یه {thing} ساده شروع شد'
+  ],
+  sticker: ['😂', '🤣', '😱', '💀', '🤯', '😭', '😳', '🥳', '🔥', '👏']
+});
+
+/* ---------------------------------------------------------------------
+   ابزارهای ساخت پلن
+   --------------------------------------------------------------------- */
+const sfxAt = (P, t, k, v) => { if (t >= 0 && t <= P.dur + 0.5) P.audio.sfx.push({ t, k, v: v === undefined ? 1 : v }); };
+const hitAt = (P, t, big, flash, sfx) => { P.hits.push({ t, big: !!big, flash: !!flash }); if (sfx) sfxAt(P, t, sfx, big ? 1 : 0.8); };
+const qBeat = (P, t) => Math.max(0, Math.round(t / P.spb) * P.spb);
+const setBeat = (P, bpm) => { P.bpm = bpm; P.spb = 60 / bpm; P.audio.bpm = bpm; };
+
+function newPlayer(source, head, dur, R, shortSide) {
+  const sz = clipSize(source, shortSide);
+  const cam = () => ({ s: 1, r: 0, tx: 0, ty: 0 });
+  return {
+    source, head, W: sz.W, H: sz.H, dur, bpm: 120, spb: 0.5, hits: [], layers: [], res: [], emo: new Map(), chips: [], caption: '',
+    nsA: R.int(1, 99999), nsB: R.int(1, 99999), nsC: R.int(1, 99999),
+    sMax: 2.2, shake: 0, stepFps: 0, noBlur: false, barH: 0, fadeIn: 0.2, fadeOut: 0.3, skipKinds: null,
+    camRaw: { s: 1, x: 0, y: 0, r: 0 }, camOut: cam(), camPrev: cam(), camTmp: cam(),
+    cam: (t, u, o) => { o.s = 1; o.x = 0; o.y = 0; o.r = 0; },
+    base: null, world: null, faceFn: null, segs: [],
+    face: { x: 0.5, y: 0.4, rx: 0.16, ry: 0.2 }, fo: { x: 0, y: -0.1 },
+    audio: { style: null, bpm: 120, sfx: [], vol: 1 },
+    dispose() {
+      this.segs.forEach((s) => { try { s.dispose(); } catch (e) { /* ignore */ } });
+      this.res.forEach(releaseCanvas);
+      this.res = []; this.segs = []; this.layers = []; this.emo.clear();
+    }
+  };
+}
+
+function setFace(P, f) {
+  P.face = { x: f.x, y: f.y, rx: clamp(f.rx * 1.1, 0.08, 0.34), ry: clamp(f.ry * 1.1, 0.07, 0.3) };
+  P.fo = { x: P.face.x - 0.5, y: P.face.y - 0.5 };
+}
+
+/** برش اطراف سر به نسبت کادر کلیپ، رنگ‌بندی و (اختیاری) محوکردن پس‌زمینه؛ خروجی یه بوم GPU */
+function photoBase(P, look, bokeh) {
+  const src = P.source, head = P.head;
+  const sc = Math.min(1.6, Math.sqrt(CLIP.BASE_PIXELS / (P.W * P.H)));
+  const tw = Math.round(P.W * sc), th = Math.round(P.H * sc);
+  const ta = P.W / P.H, sw = src.width, sh = src.height;
+  let cw = sw, ch = sh, x0 = 0, y0 = 0;
+  if (sw / sh > ta) { cw = Math.max(1, Math.round(sh * ta)); x0 = clamp(Math.round(head.cx - cw / 2), 0, sw - cw); }
+  else { ch = Math.max(1, Math.round(sw / ta)); y0 = clamp(Math.round(head.cy - ch * 0.42), 0, sh - ch); }
+  let part = src, owned = false;
+  if (cw !== sw || ch !== sh) { part = makeCanvas(cw, ch); ctx2d(part).drawImage(src, x0, y0, cw, ch, 0, 0, cw, ch); owned = true; }
+  let base = scaleImage(part, cw, ch, tw, th);
+  if (owned) releaseCanvas(part);
+  const face = { x: (head.cx - x0) / cw, y: (head.cy - y0) / ch, rx: head.rx / cw, ry: head.ry / ch };
+  if (look && LOOKS[look]) gradeCanvas(base, LOOKS[look]);
+  if (bokeh) { const b = bokehCanvas(base, face, bokeh); releaseCanvas(base); base = b; }
+  const gpu = document.createElement('canvas');
+  gpu.width = base.width; gpu.height = base.height;
+  gpu.getContext('2d').drawImage(base, 0, 0);
+  releaseCanvas(base);
+  return { canvas: gpu, face };
+}
+
+/** حالت ساده‌ی کلیپ عکسی: بوم پایه‌ی ثابت + دوربین سخت (بدون دفرمه) */
+function usePhoto(P, R, look, camName, bokeh) {
+  const b = photoBase(P, look, bokeh);
+  P.base = b.canvas; P.res.push(b.canvas);
+  setFace(P, b.face);
+  const C = CAMS[camName];
+  P.cam = C.make(R, P);
+  P.shake = C.shake || 0;
+  if (look) P.chips.push(`🎨 ${LOOKS[look].title}`);
+  P.chips.push(`🎥 ${C.title}`);
+}
+
+/** پلیر کوچیک برای حرکت دوربین روی یه عکس توی بخش‌های مونتاژ */
+function subPlayer(P, R, base, face, dur, camName) {
+  const S = {
+    W: P.W, H: P.H, dur, spb: P.spb, hits: [], nsA: R.int(1, 9999), nsB: R.int(1, 9999), nsC: R.int(1, 9999), sMax: 2, shake: 0,
+    camRaw: { s: 1, x: 0, y: 0, r: 0 }, camOut: { s: 1, r: 0, tx: 0, ty: 0 }, base, face, fo: { x: face.x - 0.5, y: face.y - 0.5 }, cam: null
+  };
+  const C = CAMS[camName];
+  S.cam = C.make(R, S);
+  S.shake = C.shake || 0;
+  return S;
+}
+
+/** بخش عکس: خودِ عکس با یه حرکت آروم دوربین */
+function photoSeg(P, R, ph, t0, t1, camName) {
+  const S = subPlayer(P, R, ph.canvas, ph.face, t1 - t0, camName);
+  return {
+    t0, t1, kind: 'photo',
+    draw(g, lt) { drawBaseWith(S, g, resolveCam(S, lt, S.camOut)); },
+    face(lt, f) { faceOnScreen(S, resolveCam(S, lt, S.camOut), f); },
+    dispose() { /* بوم پایه مال پلیره */ }
+  };
+}
+
+/** بخش صحنه‌ی کارتونی: سر کاربر روی بدن (حیوون یا آدم) که یه کار خنده‌دار می‌کنه */
+function sceneSeg(P, R, X, t0, t1, opts) {
+  const sc = buildActorScene(R, { W: P.W, H: P.H, sticker: X.sticker, skin: X.skin }, Object.assign({ noCaption: true }, opts || {}));
+  const rate = (1 / (2 * P.spb)) * R.float(0.85, 1.2), ph0 = R.float(0, 1), len = t1 - t0;
+  return {
+    t0, t1, kind: 'scene', scene: sc,
+    draw(g, lt) {
+      if (sc.act && sc.act.eats && sc.A) sc.A.bite = 0.06 + 0.84 * clamp(lt / len, 0, 1);
+      sc.draw(g, ph0 + lt * rate);
+    },
+    face(lt, f) { const h = sc.faceAt(ph0 + lt * rate); f.x = h.x; f.y = h.y; f.rx = h.r * 1.05; f.ry = h.r * 1.25; },
+    dispose() { sc.dispose(); }
+  };
+}
+
+/** پس‌زمینه‌ی تیره و تار از خود عکس برای پشت پوسترها */
+function blurredBackdrop(P, ph) {
+  const small = makeCanvas(Math.max(8, P.W / 24), Math.max(8, P.H / 24));
+  const sg = ctx2d(small);
+  sg.imageSmoothingQuality = 'high';
+  sg.drawImage(ph.canvas, 0, 0, small.width, small.height);
+  const c = document.createElement('canvas');
+  c.width = P.W; c.height = P.H;
+  const g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(small, 0, 0, P.W, P.H);
+  g.fillStyle = 'rgba(0,0,0,0.38)';
+  g.fillRect(0, 0, P.W, P.H);
+  releaseCanvas(small);
+  return c;
+}
+
+const POSTER_ANIMS = ['slam', 'drop', 'spin', 'slide', 'flip', 'zoom'];
+const easeBounce = (x) => {
+  x = clamp(x, 0, 1);
+  if (x < 1 / 2.75) return 7.5625 * x * x;
+  if (x < 2 / 2.75) { x -= 1.5 / 2.75; return 7.5625 * x * x + 0.75; }
+  if (x < 2.5 / 2.75) { x -= 2.25 / 2.75; return 7.5625 * x * x + 0.9375; }
+  x -= 2.625 / 2.75; return 7.5625 * x * x + 0.984375;
+};
+
+/** بخش پوستر: یکی از قالب‌های «قاب و پوستر» که با یه حرکت (کوبیدن، افتادن، چرخیدن...) وارد می‌شه */
+function posterSeg(P, R, X, t0, t1, backdrop, anim, forceId) {
+  const tpl = buildTemplateScene(R, { src: X.source, head: X.head, sticker: null }, forceId);
+  const full = makeCanvas(tpl.W, tpl.H);
+  tpl.draw(ctx2d(full));
+  const k = Math.min((P.W * 0.9) / tpl.W, (P.H * 0.84) / tpl.H);
+  const w = tpl.W * k, h = tpl.H * k;
+  const small = scaleImage(full, tpl.W, tpl.H, Math.round(w * 1.2), Math.round(h * 1.2));
+  releaseCanvas(full);
+  const card = document.createElement('canvas');
+  card.width = small.width; card.height = small.height;
+  card.getContext('2d').drawImage(small, 0, 0);
+  releaseCanvas(small);
+  const tilt = R.float(-0.045, 0.045), side = R.sign(), swayF = R.float(0.5, 1.1), ph = R.float(0, TAU);
+  return {
+    t0, t1, kind: 'poster', chips: tpl.chips, caption: tpl.caption, anim,
+    draw(g, lt) {
+      g.drawImage(backdrop, 0, 0, P.W, P.H);
+      const IN = 0.5, a = clamp(lt / IN, 0, 1);
+      let s = 1, rot = tilt, dx = 0, dy = 0, sx = 1, al = 1;
+      if (anim === 'slam') { const e = easeOut(clamp(lt / 0.24, 0, 1)); s = lerp(2.6, 1, e); rot = lerp(side * 0.35, tilt, e); al = clamp(lt / 0.08, 0, 1); }
+      else if (anim === 'drop') { dy = (easeBounce(a) - 1) * P.H * 0.9; rot = tilt * easeBounce(a); }
+      else if (anim === 'spin') { const e = easeOutBack(a); s = Math.max(0.01, e); rot = lerp(side * 6.28, tilt, easeOut(a)); }
+      else if (anim === 'slide') { const e = easeOut(a); dx = (1 - e) * P.W * 1.1 * side; rot = lerp(side * 0.25, tilt, e); }
+      else if (anim === 'flip') { sx = Math.max(0.02, Math.abs(Math.cos((1 - easeOut(a)) * Math.PI / 2))); s = lerp(1.15, 1, a); }
+      else { const e = easeOutBack(a); s = Math.max(0.01, lerp(0.2, 1, e)); al = clamp(a * 3, 0, 1); }
+      const idle = clamp((lt - IN) / 0.6, 0, 1);
+      rot += idle * 0.012 * Math.sin(lt * swayF * TAU * 0.5 + ph);
+      s *= 1 + 0.035 * (lt / Math.max(0.5, t1 - t0));
+      g.save();
+      g.translate(P.W / 2 + dx, P.H / 2 + dy);
+      g.rotate(rot);
+      g.scale(s * sx, s);
+      g.globalAlpha = al;
+      g.fillStyle = 'rgba(0,0,0,0.38)';
+      g.fillRect(-w / 2 + w * 0.025, -h / 2 + h * 0.02, w, h);
+      g.drawImage(card, -w / 2, -h / 2, w, h);
+      g.restore();
+      g.globalAlpha = 1;
+    },
+    face(lt, f) { f.x = P.W / 2; f.y = P.H / 2; f.rx = P.W * 0.3; f.ry = P.H * 0.22; },
+    dispose() { releaseCanvas(card); }
+  };
+}
+
+/** مونتاژ بخش‌ها با گذارهای مختلف؛ دوربین کلی ثابته و هر بخش حرکت خودش رو داره */
+function assembleMontage(P, R, segs) {
+  P.segs = segs;
+  const TYPES = ['cut', 'fade', 'zoom', 'slide', 'spin', 'flip', 'whip'];
+  const trans = segs.map((s, i) => (i ? R.pick(TYPES) : 'none'));
+  const TR = 0.24;
+  const idxAt = (t) => { let i = 0; while (i + 1 < segs.length && t >= segs[i + 1].t0) i++; return i; };
+  P.world = (g, t) => {
+    const i = idxAt(t), s = segs[i], lt = t - s.t0, ty = trans[i];
+    const k = i && ty !== 'cut' ? clamp(lt / TR, 0, 1) : 1;
+    if (k >= 1) { s.draw(g, lt); return; }
+    const p = segs[i - 1];
+    p.draw(g, p.t1 - p.t0);
+    const e = easeOut(k), W = P.W, H = P.H;
+    g.save();
+    if (ty === 'fade') g.globalAlpha = e;
+    else if (ty === 'zoom') { g.translate(W / 2, H / 2); g.scale(0.3 + 0.7 * e, 0.3 + 0.7 * e); g.translate(-W / 2, -H / 2); g.globalAlpha = e; }
+    else if (ty === 'slide') g.translate((1 - e) * W * (i % 2 ? 1 : -1), 0);
+    else if (ty === 'spin') { g.translate(W / 2, H / 2); g.rotate((1 - e) * 1.2); g.scale(0.2 + 0.8 * e, 0.2 + 0.8 * e); g.translate(-W / 2, -H / 2); g.globalAlpha = e; }
+    else if (ty === 'flip') { g.translate(W / 2, 0); g.scale(Math.max(0.02, e), 1); g.translate(-W / 2, 0); }
+    else g.translate(0, (1 - e) * H * (i % 2 ? 1 : -1));
+    s.draw(g, lt);
+    g.restore();
+    g.globalAlpha = 1;
+  };
+  P.faceFn = (t, f) => { const s = segs[idxAt(t)]; s.face(t - s.t0, f); };
+  segs.forEach((s, i) => {
+    if (!i) return;
+    const sf = trans[i] === 'cut' ? 'hit' : trans[i] === 'whip' || trans[i] === 'slide' ? 'whoosh' : trans[i] === 'spin' ? 'zip' : 'pop';
+    hitAt(P, s.t0, i % 2 === 0, true, sf);
+  });
+  return trans;
+}
+
+/** متن‌های یه کپشن کوتاه (تک‌خطی) برای کلیپ */
+const clipLine = (R) => {
+  const k = R.int(0, 4);
+  if (k === 0) return flatText(uniq(() => TXT.meme(R)));
+  if (k === 1) return flatText(uniq(() => TXT.news(R)));
+  if (k === 2) return uniq(() => TXT.title(R));
+  if (k === 3) return uniq(() => F(R, '{react}'));
+  return flatText(uniq(() => TXT.quote(R)));
+};
+
+/* =====================================================================
+   CLIP ENGINE (۳/۵ ب) — انواع کلیپ
+   هر نوع یه تابع make(R, P, X) داره که از روی seed تصادفی، زمان‌بندی، دوربین، لایه‌ها، متن و صدا رو می‌چینه.
+   ===================================================================== */
+function basics(P, R, o) {
+  lyVignette(P, { a: o.vig === undefined ? 0.5 : o.vig, k: 0.7, pulse: !!o.pulse });
+  if (o.grain !== 0) lyGrain(P, { a: o.grain === undefined ? 0.09 : o.grain });
+  lyFlash(P, { a: o.flashA || 0.55, rgb: o.flashRgb });
+}
+
+const NARR = [
+  (R) => `در این منطقه، ${F(R, '{who}')} ${R.pick(LEX.did)}`,
+  (R) => `دانشمندان کشف کردن ${R.pick(LEX.finding)}`,
+  (R) => `این گونه معمولاً ${R.pick(LEX.stat)}`,
+  (R) => `و اینجا، ${R.pick(LEX.adj)} بودن یه نوع هنره`,
+  (R) => `هر روز نزدیک ${R.pick(LEX.place)} دیده می‌شه`,
+  (R) => `رفتار عجیب: ${R.pick(LEX.status)}`
+];
+const DETECT = [
+  () => 'در حال اسکن چهره...',
+  (R) => `تطابق ${faNum(R.int(61, 99))}٪ با ${F(R, '{who}')}`,
+  (R) => `سابقه: ${R.pick(LEX.crime)}`,
+  (R) => `سطح خطر: ${R.pick(['بامزه', 'خیلی بامزه', 'پفکی', 'قابل‌خوردن'])}`,
+  (R) => `شغل: ${R.pick(LEX.job)}`,
+  (R) => `وضعیت: ${R.pick(LEX.status)}`
+];
+
+const CLIP_GENRES = {
+  meme: { fa: 'میم خنده‌دار', icon: '😂', w: 2.2, make(R, P) {
+    setBeat(P, R.int(98, 130));
+    const n = clamp(Math.round((P.dur - 0.5) / R.float(2.4, 3.4)), 1, 9), seg = (P.dur - 0.5) / n;
+    const items = [], times = [];
+    for (let i = 0; i < n; i++) {
+      const a = 0.25 + i * seg, b = Math.min(P.dur - 0.1, a + seg - 0.1);
+      const th = qBeat(P, a + Math.min(1.1, seg * 0.45));
+      items.push({ text: uniq(() => `وقتی ${F(R, '{sit}')}`), t0: a, t1: b, pref: 'top' });
+      items.push({ text: uniq(() => F(R, '{react}')), t0: th, t1: b, pref: 'bottom' });
+      hitAt(P, th, R.chance(0.6), R.chance(0.55), R.pick(['boing', 'pop', 'rim', 'boom', 'ding', 'sad']));
+      times.push(th);
+    }
+    usePhoto(P, R, R.pick(['natural', 'vivid', 'warm', 'natural']), R.pick(['crash', 'shake', 'cuts', 'hand', 'pulse']));
+    basics(P, R, { vig: 0.35, grain: 0.07 });
+    lyCaptions(P, { style: 'meme', items, wobble: true });
+    lyPops(P, R, { times, chars: LEX.sticker, size: [0.075, 0.11] });
+    if (R.chance(0.5)) lyConfetti(P, R, { times: [times[times.length - 1]], n: 30 });
+    sfxAt(P, 0.05, 'whoosh', 0.6);
+    P.audio.style = R.chance(0.7) ? R.pick(['comic', 'arcade', 'circus']) : null;
+    P.chips.push('📝 کپشن میم');
+  } },
+
+  news: { fa: 'خبر فوری', icon: '📺', w: 1.4, make(R, P) {
+    setBeat(P, 100);
+    const nH = clamp(Math.floor((P.dur - 0.4) / 3.4) || 1, 1, 8), seg = (P.dur - 0.5) / nH;
+    const color = R.pick(['#d8141b', '#1565c0', '#e65100', '#2e7d32', '#6a1b9a']);
+    const heads = [];
+    for (let i = 0; i < nH; i++) heads.push(flatText(uniq(() => TXT.news(R))));
+    for (let i = 0; i < nH; i++) {
+      const t0 = 0.35 + i * seg;
+      hitAt(P, t0, i === 0, i === 0, i === 0 ? 'ding' : 'whoosh');
+    }
+    usePhoto(P, R, R.pick(['natural', 'cool', 'teal', 'natural']), R.pick(['hand', 'push', 'drift', 'sway']));
+    basics(P, R, { vig: 0.3, grain: 0.06 });
+    const ticker = [1, 2, 3, 4].map(() => flatText(uniq(() => TXT.news(R)))).join('   ●   ');
+    lyTicker(P, { text: ticker, color: '#ffd400' });
+    heads.forEach((h, i) => {
+      const t0 = 0.35 + i * seg, t1 = Math.min(P.dur - 0.1, t0 + seg - 0.08);
+      lyLowerThird(P, { text: h, tag: R.pick(['فوری', 'زنده', 'ویژه', 'اختصاصی', 'عاجل']), color, t0, t1, reserve: P.tickerH });
+    });
+    lyBadge(P, { text: R.pick(['🔴 پخش زنده', '🔴 مستقیم', 'LIVE', 'تکرار خبر']), color: 'rgba(214,28,28,0.95)', corner: R.pick(['tl', 'tr']), blink: true });
+    lyPops(P, R, { times: [qBeat(P, P.dur * 0.35)], chars: ['😱', '😳', '🤯'], size: [0.08, 0.11] });
+    P.audio.style = 'news';
+    P.chips.push('📰 نوار خبری و زیرنویس زنده');
+  } },
+
+  trailer: { fa: 'تیزر فیلم', icon: '🎬', w: 1.4, make(R, P) {
+    setBeat(P, R.int(68, 92));
+    const tt = Math.max(0.6, P.dur - (P.dur >= 4 ? 2.0 : 1.2));
+    const nC = clamp(Math.floor((tt - 0.3) / 2.2), 0, 6), cards = [];
+    for (let i = 0; i < nC; i++) {
+      const t0 = 0.3 + i * ((tt - 0.3) / nC);
+      cards.push({ text: i === 0 && R.chance(0.5) ? uniq(() => TXT.movieTag(R)) : uniq(() => F(R, R.pick(LEX.trailer))), t0, t1: t0 + Math.min(1.6, (tt - 0.3) / nC - 0.2), big: i === nC - 1, bg: '#000', glow: 'rgba(255,255,255,0.6)' });
+      hitAt(P, t0, false, false, 'hit');
+    }
+    hitAt(P, tt, true, true, 'boom');
+    usePhoto(P, R, R.pick(['teal', 'warm', 'night', 'cool', 'film']), R.pick(['push', 'pull', 'creep', 'crash', 'drift', 'reveal']), R.chance(0.4) ? 0.55 : 0);
+    lyLetterbox(P, { h: R.float(0.08, 0.12) });
+    basics(P, R, { vig: 0.8, grain: 0.12 });
+    if (cards.length) lyCards(P, { cards });
+    const title = uniq(() => TXT.movie(R));
+    P.caption = title;
+    lyCaptions(P, { style: 'trailer', accent: 'rgba(255,255,255,0.9)', items: [{ text: title, t0: tt + 0.05, t1: P.dur - 0.15, pref: 'bottom' }] });
+    lySparkles(P, R, { n: 5, color: '#fff3a0' });
+    P.audio.style = 'epic';
+    P.chips.push(`🎞️ عنوان: ${title}`);
+  } },
+
+  horror: { fa: 'کلیپ ترسناک (خنده‌دار)', icon: '👻', w: 1, make(R, P) {
+    setBeat(P, R.int(60, 78));
+    const n = clamp(Math.round((P.dur - 0.4) / 3.2), 1, 7), seg = (P.dur - 0.4) / n, items = [];
+    const lines = R.shuffle(LEX.horror);
+    for (let i = 0; i < n; i++) {
+      const a = 0.3 + i * seg, b = Math.min(P.dur - 0.1, a + seg - 0.1);
+      items.push({ text: lines[i % lines.length], t0: a, t1: b, pref: 'bottom' });
+      hitAt(P, qBeat(P, a + seg * 0.55), i === n - 1, true, 'stinger');
+    }
+    usePhoto(P, R, R.pick(['night', 'noir', 'cool', 'night']), R.pick(['creep', 'reveal', 'shake', 'creep']), R.chance(0.5) ? 0.6 : 0);
+    basics(P, R, { vig: 0.9, grain: 0.16, flashA: 0.85 });
+    lyFlicker(P, { mode: 'dark', p: 0.07, a: 0.55 });
+    lyScan(P, {});
+    lyDust(P);
+    lyCaptions(P, { style: 'trailer', accent: 'rgba(255,60,60,0.95)', items });
+    P.audio.style = 'spooky';
+    P.chips.push('📝 جمله‌های ترسناکِ بامزه');
+  } },
+
+  doc: { fa: 'مستند طبیعت', icon: '🦁', w: 1, make(R, P) {
+    setBeat(P, R.int(66, 84));
+    const n = clamp(Math.round((P.dur - 0.4) / 3.6), 1, 7), seg = (P.dur - 0.4) / n, items = [];
+    for (let i = 0; i < n; i++) {
+      const a = 0.4 + i * seg;
+      items.push({ text: uniq(() => R.pick(NARR)(R)), t0: a, t1: Math.min(P.dur - 0.1, a + seg - 0.1), pref: 'bottom' });
+    }
+    hitAt(P, 0.2, false, false, 'chime');
+    usePhoto(P, R, R.pick(['warm', 'sepia', 'film', 'natural', 'warm']), R.pick(['drift', 'pull', 'push', 'drift']));
+    basics(P, R, { vig: 0.45, grain: 0.08 });
+    lyLeaks(P, R, { a: 0.3, hues: [18, 30, 42] });
+    lyLowerThird(P, { text: `نام علمی: ${R.pick(LEX.species)} · زیستگاه: ${R.pick(LEX.habitat)}`, tag: 'مستند', color: '#2e7d32', t0: 0.5, t1: Math.min(P.dur - 0.1, 0.5 + Math.max(2.2, seg)) });
+    lyCaptions(P, { style: 'sub', items });
+    lyBadge(P, { text: R.pick(['HD', 'مستند ویژه', '۴K']), color: 'rgba(30,30,30,0.8)', corner: 'tr' });
+    P.audio.style = 'calm';
+    P.chips.push('🎙️ گوینده‌ی مستند');
+  } },
+
+  sports: { fa: 'گزارش ورزشی', icon: '⚽', w: 1, make(R, P) {
+    setBeat(P, R.int(100, 124));
+    const nG = clamp(Math.floor((P.dur - 0.6) / 2.6), 1, 8), times = [];
+    for (let i = 0; i < nG; i++) {
+      const t = qBeat(P, 0.9 + i * ((P.dur - 1.3) / nG) + R.float(0, 0.4));
+      if (t < P.dur - 0.5) { times.push(t); hitAt(P, t, true, true, 'cheer'); }
+    }
+    if (!times.length) { const t = qBeat(P, P.dur * 0.5); times.push(t); hitAt(P, t, true, true, 'cheer'); }
+    hitAt(P, 0.1, false, false, 'whistle');
+    const items = times.map((t, i) => ({ text: R.chance(0.7) ? R.pick(LEX.sports) : `داور سوت زد: ${R.pick(LEX.crime)}`, t0: t, t1: Math.min(P.dur - 0.1, t + 2), pref: i % 2 ? 'top' : 'bottom' }));
+    usePhoto(P, R, R.pick(['vivid', 'natural']), R.pick(['crash', 'shake', 'pulse', 'hand']));
+    basics(P, R, { vig: 0.35, grain: 0.06 });
+    lyScore(P, R, {});
+    lyConfetti(P, R, { times, n: 36 });
+    lyFloaters(P, R, { n: clamp(Math.round(P.dur / 2), 2, 10), chars: ['⚽', '🏆', '🔥', '👏', '🥅'], size: [0.06, 0.09] });
+    lyCaptions(P, { style: 'meme', items, wobble: true });
+    lyBadge(P, { text: R.pick(['🔴 پخش زنده‌ی ورزشی', 'تکرار گل', 'پخش مستقیم']), color: 'rgba(20,90,200,0.95)', corner: 'tr', blink: true });
+    P.audio.style = R.chance(0.5) ? 'arcade' : null;
+    P.chips.push('🏟️ جدول امتیاز و هیاهوی تماشاگرها');
+  } },
+
+  party: { fa: 'مهمونی و رقص', icon: '🪩', w: 1.4, make(R, P) {
+    setBeat(P, R.int(108, 128));
+    const step = P.spb * 2, big = [];
+    let k = 0;
+    for (let t = qBeat(P, 0.6); t < P.dur - 0.3; t += step, k++) {
+      hitAt(P, t, k % 4 === 0, k % 2 === 0, null);
+      if (k % 4 === 0) big.push(t);
+    }
+    const items = [], nI = clamp(Math.round((P.dur - 0.4) / 3.2), 1, 8), seg = (P.dur - 0.4) / nI;
+    for (let i = 0; i < nI; i++) items.push({ text: uniq(() => (R.chance(0.5) ? TXT.titleBig(R) : F(R, '{react}'))), t0: 0.4 + i * seg, t1: Math.min(P.dur - 0.1, 0.4 + (i + 1) * seg - 0.1), pref: i % 2 ? 'top' : 'bottom' });
+    usePhoto(P, R, R.pick(['vivid', 'natural', 'warm']), R.pick(['dance', 'pulse', 'sway']));
+    basics(P, R, { vig: 0.45, grain: 0.05, pulse: true });
+    lyLights(P, { a: 0.55, h0: R.int(0, 359) });
+    lyLeaks(P, R, { a: 0.35, hues: [300, 330, 190, 50] });
+    if (big.length) lyConfetti(P, R, { times: big, n: 30 });
+    lySparkles(P, R, { n: 8, color: '#ffe36a' });
+    lyFloaters(P, R, { n: clamp(Math.round(P.dur / 1.6), 2, 12), chars: ['🎵', '🎶', '🕺', '💃', '🎉'], size: [0.06, 0.09] });
+    lyCaptions(P, { style: 'neon', accent: R.pick(['#ff3df0', '#3df0ff', '#ffe03d']), items, beat: true });
+    P.audio.style = R.pick(['disco', 'disco', 'arcade']);
+    P.chips.push('🪩 نور و ریتم پارتی');
+  } },
+
+  detective: { fa: 'تحلیل پلیسی', icon: '🕵️', w: 1, make(R, P) {
+    setBeat(P, R.int(88, 104));
+    const n = clamp(Math.round((P.dur - 0.6) / 1.3), 2, 12), lines = [];
+    const kinds = R.shuffle(DETECT);
+    for (let i = 0; i < n; i++) {
+      const t0 = 0.5 + i * ((P.dur - 1.0) / n);
+      lines.push({ text: kinds[i % kinds.length](R), t0 });
+      sfxAt(P, t0, 'beep', 0.6);
+    }
+    const tr = qBeat(P, P.dur * 0.5);
+    hitAt(P, tr, true, true, 'ding');
+    hitAt(P, qBeat(P, P.dur * 0.75), false, false, 'hit');
+    usePhoto(P, R, R.pick(['cool', 'teal', 'night']), R.pick(['enhance', 'crash', 'push']));
+    basics(P, R, { vig: 0.6, grain: 0.1 });
+    lyScan(P, {});
+    lyHud(P, { lines });
+    if (P.dur >= 3) lyRing(P, R, { text: R.pick(['این کیه؟!', 'مشکوکه!', 'گرفتیمش!', 'همونه!']), t0: tr, t1: Math.min(P.dur - 0.1, tr + 2) });
+    lyBadge(P, { text: `پرونده‌ی ${faNum(R.int(100, 999))}`, color: 'rgba(20,60,140,0.9)', corner: 'tl', blink: true });
+    P.audio.style = 'tense';
+    P.chips.push('🔍 تحلیل چهره و نمای پلیسی');
+  } },
+
+  silent: { fa: 'فیلم صامت قدیمی', icon: '🎞️', w: 0.8, make(R, P) {
+    setBeat(P, R.int(116, 138));
+    P.stepFps = 12;
+    const nC = clamp(Math.floor((P.dur - 0.6) / 3), 0, 5), cards = [];
+    for (let i = 0; i < nC; i++) {
+      const t0 = 1.0 + i * ((P.dur - 1.2) / nC);
+      cards.push({ text: `«${uniq(() => F(R, '{react}'))}»`, t0, t1: t0 + 1.5, bg: '#050505', fill: '#f2e6c9' });
+      hitAt(P, t0, false, false, 'chime');
+    }
+    usePhoto(P, R, R.pick(['noir', 'sepia']), R.pick(['sway', 'hand', 'drift']));
+    basics(P, R, { vig: 0.8, grain: 0.14 });
+    lyFlicker(P, { mode: 'film', a: 0.07 });
+    lyDust(P);
+    if (cards.length) lyCards(P, { cards });
+    P.audio.style = 'ragtime';
+    P.chips.push('🎹 پیانوی فیلم صامت');
+  } },
+
+  vhs: { fa: 'نوار ویدیویی قدیمی', icon: '📼', w: 0.9, make(R, P) {
+    setBeat(P, R.int(80, 110));
+    P.stepFps = 20;
+    const stamp = faNum(`${R.int(1, 23)}:${R.int(10, 59)}`), texts = [];
+    for (let i = 0; i <= Math.ceil(P.dur); i++) texts.push(`● REC ${stamp}:${faNum(i < 10 ? '0' + i : i)}`);
+    const items = [], nI = clamp(Math.round((P.dur - 0.4) / 3.4), 1, 8), seg = (P.dur - 0.4) / nI;
+    for (let i = 0; i < nI; i++) items.push({ text: clipLine(R), t0: 0.4 + i * seg, t1: Math.min(P.dur - 0.1, 0.4 + (i + 1) * seg - 0.1), pref: 'bottom' });
+    hitAt(P, 0.05, false, true, 'static');
+    hitAt(P, P.dur - 0.3, false, true, 'static');
+    usePhoto(P, R, R.pick(['film', 'natural', 'vivid']), 'hand');
+    basics(P, R, { vig: 0.5, grain: 0.18 });
+    lyScan(P, {});
+    lyBadge(P, { texts, color: 'rgba(200,20,20,0.9)', corner: 'tl' });
+    lyBadge(P, { text: 'PLAY ▶', color: 'rgba(20,20,20,0.8)', corner: 'tr' });
+    lyCaptions(P, { style: 'sub', items });
+    P.audio.style = 'lofi';
+    P.chips.push('📼 خش و نویز نوار ویدیو');
+  } },
+
+  romance: { fa: 'عاشقانه (بامزه)', icon: '💖', w: 0.9, make(R, P) {
+    setBeat(P, R.int(72, 92));
+    const n = clamp(Math.round((P.dur - 0.4) / 3.4), 1, 7), seg = (P.dur - 0.4) / n, items = [];
+    const lines = R.shuffle(LEX.romance);
+    for (let i = 0; i < n; i++) {
+      const a = 0.4 + i * seg;
+      items.push({ text: lines[i % lines.length], t0: a, t1: Math.min(P.dur - 0.1, a + seg - 0.1), pref: 'bottom' });
+      hitAt(P, a, false, false, 'chime');
+    }
+    usePhoto(P, R, R.pick(['dream', 'warm', 'dream']), R.pick(['drift', 'orbit', 'push', 'pull']), R.chance(0.5) ? 0.5 : 0);
+    basics(P, R, { vig: 0.5, grain: 0.05 });
+    lyLeaks(P, R, { a: 0.4, hues: [330, 345, 15] });
+    lyFloaters(P, R, { n: clamp(Math.round(P.dur * 1.2), 3, 18), chars: ['❤️', '💖', '✨', '🌸', '💕'], size: [0.05, 0.085] });
+    lySparkles(P, R, { n: 7, color: '#ffc2e0' });
+    lyCaptions(P, { style: 'trailer', accent: 'rgba(255,170,210,0.95)', items });
+    P.audio.style = 'soft';
+    P.chips.push('💌 جمله‌های عاشقانه');
+  } },
+
+  alive: { fa: 'عکس زنده می‌شه', icon: '🪄', w: 3, make(R, P, X) {
+    setBeat(P, R.int(100, 128));
+    const ph = photoBase(P, 'natural');
+    P.res.push(ph.canvas);
+    const tP = clamp(R.float(1.0, 1.6), 0.7, P.dur * 0.4), rest = P.dur - tP;
+    const nS = clamp(Math.round(rest / R.float(3.2, 4.8)), 1, 6);
+    const segs = [photoSeg(P, R, ph, 0, tP, R.pick(['push', 'creep', 'drift']))];
+    const used = new Set();
+    let quad = R.chance(0.5);
+    for (let i = 0; i < nS; i++) {
+      const t0 = tP + (i * rest) / nS, t1 = tP + ((i + 1) * rest) / nS;
+      const keys = Object.keys(quad ? QUAD_ACTIONS : BIPED_ACTIONS), fresh = keys.filter((k) => !used.has(k));
+      const actionId = R.pick(fresh.length ? fresh : keys);
+      used.add(actionId);
+      const sg = sceneSeg(P, R, X, t0, t1, { type: quad ? 'quad' : 'biped', actionId });
+      segs.push(sg);
+      quad = !quad;
+    }
+    assembleMontage(P, R, segs);
+    sfxAt(P, tP, 'magic', 1);
+    const cs = R.pick(['meme', 'sub', 'neon']);
+    segs.forEach((s) => {
+      if (s.kind !== 'scene') return;
+      lyCaptions(P, { style: cs, accent: R.pick(['#ffe03d', '#3df0ff', '#ff6bd6']), items: [{ text: flatText(s.scene.caption), t0: s.t0 + 0.55, t1: s.t1 - 0.1, pref: R.pick(['top', 'bottom']) }], wobble: true });
+      P.chips.push(`🎬 ${s.scene.chips[2] || ''} ${s.scene.chips[0] || ''}`.trim());
+      if (s.scene.act && s.scene.act.eats) {
+        const gap = 0.36;
+        for (let t = s.t0 + 0.4; t < s.t1 - 0.2; t += gap) sfxAt(P, t, 'bite', 0.55);
+      }
+    });
+    basics(P, R, { vig: 0.3, grain: 0.04 });
+    lySparkles(P, R, { n: 6, color: '#fff3a0' });
+    lyConfetti(P, R, { times: [tP, tP + rest * 0.5].filter((t) => t < P.dur - 0.5), n: 30 });
+    P.audio.style = R.pick(['disco', 'comic', 'arcade', 'circus', 'epic']);
+    P.chips.unshift('🪄 اول عکس خودت، بعد زنده می‌شه');
+  } },
+
+  poster: { fa: 'پوستر و کارت متحرک', icon: '🖼️', w: 2.2, make(R, P, X) {
+    setBeat(P, R.int(96, 124));
+    const ph = photoBase(P, 'natural');
+    P.res.push(ph.canvas);
+    const backdrop = blurredBackdrop(P, ph);
+    P.res.push(backdrop);
+    const tP = clamp(R.float(0.9, 1.4), 0.6, P.dur * 0.4), rest = P.dur - tP;
+    const nS = clamp(Math.round(rest / R.float(2.6, 3.8)), 1, 8), ids = R.shuffle(TEMPLATE_IDS);
+    const segs = [photoSeg(P, R, ph, 0, tP, R.pick(['push', 'creep']))];
+    for (let i = 0; i < nS; i++) {
+      const t0 = tP + (i * rest) / nS, t1 = tP + ((i + 1) * rest) / nS;
+      segs.push(posterSeg(P, R, X, t0, t1, backdrop, R.pick(POSTER_ANIMS), ids[i % ids.length]));
+    }
+    assembleMontage(P, R, segs);
+    const times = [];
+    segs.forEach((s) => {
+      if (s.kind !== 'poster') return;
+      times.push(s.t0 + 0.2);
+      sfxAt(P, s.t0 + 0.2, s.anim === 'slam' ? 'slam' : s.anim === 'drop' ? 'boom' : s.anim === 'flip' ? 'zip' : 'stamp', 0.9);
+      P.chips.push(s.chips[0]);
+    });
+    basics(P, R, { vig: 0.3, grain: 0.04 });
+    lySparkles(P, R, { n: 5, color: '#fff3a0' });
+    lyConfetti(P, R, { times: times.filter((t) => t < P.dur - 0.5), n: 26 });
+    P.audio.style = R.pick(['news', 'epic', 'comic', 'arcade']);
+  } },
+
+  mix: { fa: 'ترکیبی (هر چند ثانیه یه تغییر)', icon: '🎲', w: 2.4, make(R, P, X) {
+    setBeat(P, R.int(98, 130));
+    const ph = photoBase(P, R.pick(['natural', 'warm', 'vivid']));
+    P.res.push(ph.canvas);
+    const backdrop = blurredBackdrop(P, ph);
+    P.res.push(backdrop);
+    const n = clamp(Math.round(P.dur / R.float(2.6, 4)), 2, 9), len = P.dur / n;
+    const ids = R.shuffle(TEMPLATE_IDS), segs = [], used = new Set();
+    let last = '', quad = R.chance(0.5), hasScene = false;
+    for (let i = 0; i < n; i++) {
+      const t0 = i * len, t1 = (i + 1) * len;
+      let kind = R.pick(['photo', 'scene', 'scene', 'poster', 'poster']);
+      if (i === 0 && R.chance(0.6)) kind = 'photo';
+      if (kind === last) kind = kind === 'scene' ? 'poster' : 'scene';
+      if (i === n - 1 && !hasScene) kind = 'scene';
+      last = kind;
+      if (kind === 'photo') {
+        segs.push(photoSeg(P, R, ph, t0, t1, R.pick(['push', 'drift', 'creep', 'sway', 'hand', 'pulse'])));
+        lyCaptions(P, { style: R.pick(['meme', 'sub']), items: [{ text: clipLine(R), t0: t0 + 0.4, t1: t1 - 0.1, pref: 'bottom' }], wobble: true });
+      } else if (kind === 'scene') {
+        const keys = Object.keys(quad ? QUAD_ACTIONS : BIPED_ACTIONS), fresh = keys.filter((k) => !used.has(k));
+        const actionId = R.pick(fresh.length ? fresh : keys);
+        used.add(actionId);
+        const sg = sceneSeg(P, R, X, t0, t1, { type: quad ? 'quad' : 'biped', actionId });
+        quad = !quad; hasScene = true;
+        segs.push(sg);
+        lyCaptions(P, { style: R.pick(['meme', 'sub', 'neon']), items: [{ text: flatText(sg.scene.caption), t0: t0 + 0.5, t1: t1 - 0.1, pref: R.pick(['top', 'bottom']) }], wobble: true });
+        P.chips.push(`🎬 ${sg.scene.chips[2] || ''} ${sg.scene.chips[0] || ''}`.trim());
+      } else {
+        const ps = posterSeg(P, R, X, t0, t1, backdrop, R.pick(POSTER_ANIMS), ids[i % ids.length]);
+        segs.push(ps);
+        sfxAt(P, t0 + 0.2, ps.anim === 'slam' ? 'slam' : ps.anim === 'drop' ? 'boom' : 'stamp', 0.9);
+        P.chips.push(ps.chips[0]);
+      }
+    }
+    assembleMontage(P, R, segs);
+    basics(P, R, { vig: 0.3, grain: 0.05 });
+    lySparkles(P, R, { n: 5, color: '#fff3a0' });
+    P.audio.style = R.pick(['disco', 'comic', 'arcade', 'circus', 'news', 'epic']);
+  } }
+};
+
+const CLIP_KIND_IDS = Object.keys(CLIP_GENRES);
+const CLIP_RECENT = [];
+
+/** نوع کلیپِ تصادفی با وزن‌ها؛ تو ۳ کلیپ آخر تکرار نمی‌شه و برای کلیپ‌های خیلی کوتاه مونتاژ ترکیبی نداره */
+function pickClipKind(R, dur) {
+  let ids = CLIP_KIND_IDS.filter((k) => !CLIP_RECENT.includes(k));
+  if (dur < 4) ids = ids.filter((k) => k !== 'mix');
+  if (!ids.length) ids = CLIP_KIND_IDS;
+  let tot = 0;
+  ids.forEach((k) => { tot += CLIP_GENRES[k].w; });
+  let r = R.next() * tot, pick = ids[ids.length - 1];
+  for (const k of ids) { r -= CLIP_GENRES[k].w; if (r <= 0) { pick = k; break; } }
+  CLIP_RECENT.push(pick);
+  if (CLIP_RECENT.length > 3) CLIP_RECENT.shift();
+  return pick;
+}
+
+function finalizePlan(P) {
+  P.layers.sort((a, b) => a.order - b.order);
+  P.hits.sort((a, b) => a.t - b.t);
+  P.audio.sfx.sort((a, b) => a.t - b.t);
+  const seen = new Set();
+  P.chips = P.chips.filter((c) => c && !seen.has(c) && seen.add(c));
+  if (P.chips.length > 9) P.chips.length = 9;
+}
+
+/** ساخت پلن کامل یه کلیپ: o = { kind, shortSide } */
+function planClip(source, head, sticker, dur, seed, o) {
+  const op = o || {};
+  const R = makeRng(seed);
+  const kind = op.kind && CLIP_GENRES[op.kind] ? op.kind : pickClipKind(R, dur);
+  const P = newPlayer(source, head, dur, R, op.shortSide || 720);
+  P.kind = kind;
+  P.seed = seed;
+  P.chips.push(`${CLIP_GENRES[kind].icon} ${CLIP_GENRES[kind].fa}`);
+  try {
+    CLIP_GENRES[kind].make(R, P, { source, head, sticker, skin: head.skin });
+  } catch (err) {
+    P.dispose();
+    throw err;
+  }
+  finalizePlan(P);
+  return P;
+}
+
+/* =====================================================================
+   CLIP ENGINE (۴/۵) — صدا: افکت‌ها و موسیقی که لحظه‌ای با WebAudio ساخته می‌شن (هیچ فایل صوتی‌ای تو کار نیست)
+   ===================================================================== */
+function createAudioKit(ctxOverride) {
+  let ctx = ctxOverride || null;
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { ctx = new AC(); } catch (e) { return null; }
+  }
+  const master = ctx.createGain();
+  master.gain.value = 0.85;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 6; comp.attack.value = 0.004; comp.release.value = 0.22;
+  master.connect(comp);
+  comp.connect(ctx.destination);
+  let dest = null;
+  if (typeof ctx.createMediaStreamDestination === 'function') {
+    try { dest = ctx.createMediaStreamDestination(); comp.connect(dest); } catch (e) { dest = null; }
+  }
+  const sfx = ctx.createGain(), mus = ctx.createGain();
+  sfx.gain.value = 1; mus.gain.value = 0.5;
+  sfx.connect(master); mus.connect(master);
+  const len = Math.floor(ctx.sampleRate * 2), noise = ctx.createBuffer(1, len, ctx.sampleRate), d = noise.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  return { ctx, master, comp, dest, sfx, mus, noise, close() { try { ctx.close(); } catch (e) { /* ignore */ } } };
+}
+
+const midiF = (m) => 440 * Math.pow(2, (m - 69) / 12);
+function envG(p, t, a, dur, peak) {
+  p.setValueAtTime(0.0001, t);
+  p.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a);
+  p.exponentialRampToValueAtTime(0.0001, t + a + dur);
+}
+/** o: t, f, f2, dur, vol, type, a, lp, q, det, vib:[hz,depth], out */
+function tone(k, o) {
+  const c = k.ctx, osc = c.createOscillator(), g = c.createGain(), a = o.a || 0.005;
+  osc.type = o.type || 'sine';
+  osc.frequency.setValueAtTime(o.f, o.t);
+  if (o.f2) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.f2), o.t + a + o.dur);
+  if (o.det) osc.detune.value = o.det;
+  envG(g.gain, o.t, a, o.dur, o.vol === undefined ? 0.3 : o.vol);
+  let node = osc;
+  if (o.lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; f.Q.value = o.q || 0.7; osc.connect(f); node = f; }
+  node.connect(g);
+  g.connect(o.out || k.sfx);
+  const end = o.t + a + o.dur + 0.05;
+  if (o.vib) {
+    const lfo = c.createOscillator(), lg = c.createGain();
+    lfo.frequency.value = o.vib[0]; lg.gain.value = o.vib[1];
+    lfo.connect(lg); lg.connect(osc.frequency);
+    lfo.start(o.t); lfo.stop(end);
+  }
+  osc.start(o.t);
+  osc.stop(end);
+}
+/** o: t, dur, vol, type, f, f2, q, a, out */
+function noiseHit(k, o) {
+  const c = k.ctx, src = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter(), a = o.a || 0.003;
+  src.buffer = k.noise;
+  src.loop = true;
+  f.type = o.type || 'lowpass';
+  f.frequency.setValueAtTime(o.f || 1000, o.t);
+  if (o.f2) f.frequency.exponentialRampToValueAtTime(Math.max(20, o.f2), o.t + a + o.dur);
+  f.Q.value = o.q || 0.7;
+  envG(g.gain, o.t, a, o.dur, o.vol === undefined ? 0.3 : o.vol);
+  src.connect(f); f.connect(g); g.connect(o.out || k.sfx);
+  src.start(o.t, Math.random() * 1.5);
+  src.stop(o.t + a + o.dur + 0.05);
+}
+
+const SFX = {
+  boom(k, t, v) { tone(k, { t, f: 130, f2: 28, dur: 0.9, vol: 0.9 * v }); noiseHit(k, { t, dur: 0.5, vol: 0.5 * v, f: 900, f2: 80 }); },
+  hit(k, t, v) { tone(k, { t, f: 180, f2: 55, dur: 0.22, vol: 0.7 * v }); noiseHit(k, { t, dur: 0.12, vol: 0.35 * v, type: 'highpass', f: 1500 }); },
+  slam(k, t, v) { SFX.boom(k, t, v); noiseHit(k, { t, dur: 0.35, vol: 0.4 * v, type: 'bandpass', f: 2500, f2: 400 }); },
+  stamp(k, t, v) { tone(k, { t, f: 120, f2: 60, dur: 0.18, vol: 0.8 * v }); noiseHit(k, { t: t + 0.02, dur: 0.08, vol: 0.4 * v, type: 'highpass', f: 2500 }); },
+  whoosh(k, t, v) { noiseHit(k, { t, a: 0.18, dur: 0.3, vol: 0.85 * v, type: 'bandpass', f: 300, f2: 3500, q: 1.2 }); },
+  zip(k, t, v) { tone(k, { t, f: 300, f2: 2400, dur: 0.22, vol: 0.4 * v, type: 'triangle' }); },
+  pop(k, t, v) { tone(k, { t, f: 380, f2: 1000, dur: 0.09, vol: 0.5 * v }); },
+  boing(k, t, v) { tone(k, { t, f: 220, f2: 520, dur: 0.5, vol: 0.45 * v, type: 'triangle', vib: [14, 40] }); },
+  sad(k, t, v) {
+    [[233, 0], [220, 0.42], [208, 0.84]].forEach(([f, d]) => tone(k, { t: t + d, f, dur: 0.4, vol: 0.3 * v, type: 'sawtooth', lp: 900, vib: [6, 6] }));
+    tone(k, { t: t + 1.26, f: 196, f2: 150, dur: 0.9, vol: 0.3 * v, type: 'sawtooth', lp: 800, vib: [5, 10] });
+  },
+  rim(k, t, v) {
+    tone(k, { t, f: 180, f2: 120, dur: 0.12, vol: 0.6 * v });
+    tone(k, { t: t + 0.14, f: 240, f2: 150, dur: 0.12, vol: 0.6 * v });
+    noiseHit(k, { t: t + 0.3, dur: 0.5, vol: 0.35 * v, type: 'highpass', f: 6000 });
+    tone(k, { t: t + 0.3, f: 90, f2: 50, dur: 0.25, vol: 0.7 * v });
+  },
+  ding(k, t, v) { [880, 1320, 1760].forEach((f, i) => tone(k, { t, f, dur: 0.9 - i * 0.2, vol: (0.28 - i * 0.07) * v })); },
+  chime(k, t, v) { [523, 659, 784, 1047].forEach((f, i) => tone(k, { t: t + i * 0.09, f, dur: 0.6, vol: 0.2 * v, type: 'triangle' })); },
+  magic(k, t, v) {
+    for (let i = 0; i < 7; i++) tone(k, { t: t + i * 0.055, f: 700 * Math.pow(1.19, i), dur: 0.35, vol: 0.2 * v, type: 'triangle' });
+    noiseHit(k, { t, a: 0.3, dur: 0.4, vol: 0.18 * v, type: 'highpass', f: 5000 });
+  },
+  cheer(k, t, v) {
+    noiseHit(k, { t, a: 0.25, dur: 1.5, vol: 0.5 * v, type: 'bandpass', f: 1400, f2: 900, q: 0.5 });
+    noiseHit(k, { t: t + 0.1, a: 0.3, dur: 1.3, vol: 0.3 * v, type: 'bandpass', f: 2600, q: 0.6 });
+  },
+  whistle(k, t, v) { tone(k, { t, f: 2700, dur: 0.5, vol: 0.3 * v, vib: [30, 90] }); },
+  bite(k, t, v) {
+    for (let i = 0; i < 3; i++) noiseHit(k, { t: t + i * 0.035, dur: 0.05, vol: 0.45 * v, type: 'bandpass', f: 2200 + i * 700, q: 1.4 });
+    tone(k, { t, f: 200, f2: 90, dur: 0.07, vol: 0.3 * v });
+  },
+  stinger(k, t, v) { [880, 932, 1396].forEach((f) => tone(k, { t, f, dur: 0.9, vol: 0.16 * v, type: 'sawtooth', lp: 3500, vib: [7, 12] })); SFX.boom(k, t, 0.8 * v); },
+  beep(k, t, v) { tone(k, { t, f: 1100, dur: 0.07, vol: 0.3 * v, type: 'square' }); },
+  static(k, t, v) { noiseHit(k, { t, dur: 0.35, vol: 0.5 * v, type: 'bandpass', f: 3000, q: 0.4 }); }
+};
+
+/* ---------------------------------------------------------------------
+   موسیقی: هر سبک یه جدول ریتم (x = ضربه) و گام داره؛ نت‌ها و آکوردها از روی seed هر بار فرق می‌کنن
+   --------------------------------------------------------------------- */
+const SCALES = {
+  minpent: [0, 3, 5, 7, 10], pent: [0, 2, 4, 7, 9], major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10],
+  dorian: [0, 2, 3, 5, 7, 9, 10], phrygian: [0, 1, 3, 5, 7, 8, 10], harm: [0, 2, 3, 5, 7, 8, 11]
+};
+const MSTYLES = {
+  disco: { scale: 'minpent', root: [43, 45, 48], k: 'x...x...x...x...', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.', bass: ['sawtooth', 'x.x.xx.xx.x.xx.x', 0.14, 900], lead: ['square', 'x.x...x.x...x.xx', 0.05, 2600], pad: 0.03 },
+  epic: { scale: 'minor', root: [33, 36, 38], k: 'x.......x...x...', s: '........x.......', h: '', bass: ['sawtooth', 'x...x...x...x...', 0.16, 500], lead: ['sawtooth', 'x.......x.......', 0.06, 1800], pad: 0.07, boom: true },
+  comic: { scale: 'major', root: [48, 50, 53], k: 'x.......x.......', s: '....x.......x...', h: '', bass: ['triangle', 'x...x...x...x...', 0.22, 1200], lead: ['triangle', 'x.x.x...x.x.x...', 0.1, 3000], pad: 0, stac: true },
+  spooky: { scale: 'phrygian', root: [38, 40, 43], k: 'x.x.............', s: '', h: '', bass: ['sine', 'x...............', 0.25, 400], lead: ['triangle', '................', 0.06, 2000], pad: 0.06, drone: true, ping: 0.5 },
+  news: { scale: 'major', root: [48, 50, 53], k: 'x...x...x...x...', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.', bass: ['square', 'x.x.x.x.x.x.x.x.', 0.08, 900], lead: ['square', 'xxx.....x.......', 0.06, 3200], pad: 0.02 },
+  lofi: { scale: 'dorian', root: [45, 47, 50], k: 'x.....x...x.....', s: '....x.......x...', h: '..x...x...x...x.', bass: ['sine', 'x.....x...x.....', 0.22, 500], lead: ['triangle', 'x...x.....x.....', 0.07, 1500], pad: 0.05, swing: 0.15 },
+  calm: { vol: 1.7, scale: 'pent', root: [48, 50, 53], k: '', s: '', h: '', bass: ['sine', 'x...............', 0.15, 500], lead: ['sine', 'x...x...x...x...', 0.09, 2400], pad: 0.06, arp: true },
+  tense: { scale: 'harm', root: [40, 43, 45], k: 'x.......x.......', s: '', h: 'x.x.x.x.x.x.x.x.', bass: ['sawtooth', 'x.x.x.x.x.x.x.x.', 0.08, 700], lead: ['square', '......x.......x.', 0.045, 2200], pad: 0.03 },
+  ragtime: { scale: 'major', root: [48, 50, 53], k: 'x...x...x...x...', s: '', h: '', bass: ['triangle', 'x...x...x...x...', 0.2, 1000], lead: ['triangle', 'x.xx.xx.x.xx.xx.', 0.09, 3500], pad: 0, stac: true },
+  soft: { vol: 1.7, scale: 'major', root: [48, 50, 53], k: '', s: '', h: '', bass: ['sine', 'x.......x.......', 0.14, 500], lead: ['triangle', 'x...x...x...x...', 0.08, 2600], pad: 0.05, arp: true },
+  arcade: { scale: 'minpent', root: [45, 48, 52], k: 'x...x...x...x...', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.', bass: ['square', 'x.x.x.x.x.x.x.x.', 0.09, 1500], lead: ['square', 'x.x.xx.xx.x.xx.x', 0.06, 4000], pad: 0 },
+  circus: { scale: 'major', root: [48, 50, 55], k: 'x...x...x...x...', s: '..x...x...x...x.', h: '', bass: ['square', 'x.x.x.x.x.x.x.x.', 0.09, 1200], lead: ['square', 'xx.xx.xx.xx.xx.x', 0.06, 3000], pad: 0, stac: true }
+};
+const PROGS = [[0, 5, 3, 4], [0, 3, 4, 0], [0, 4, 5, 3], [0, 5, 4, 3], [0, 2, 3, 4]];
+
+function scheduleMusic(k, P, t0) {
+  const st = MSTYLES[P.audio.style];
+  if (!st) return;
+  const spb = 60 / P.bpm, sd = spb / 4, R = makeRng(((P.seed || 1) ^ 0x9e3779b9) >>> 0);
+  const sc = SCALES[st.scale], root = R.pick(st.root), prog = R.pick(PROGS);
+  const note = (deg, oct) => { const n = sc.length, i = ((deg % n) + n) % n; return root + sc[i] + 12 * (Math.floor(deg / n) + (oct || 0)); };
+  const on = (m, i) => !!m && m[i] === 'x';
+  const out = k.mus, steps = Math.ceil((P.dur + 0.2) / sd);
+  out.gain.value = 0.5 * (st.vol || 1);
+  let ld = R.int(0, 4);
+  if (st.drone) {
+    [0, 7].forEach((det) => tone(k, { t: t0, f: midiF(root - 12), dur: P.dur, a: 0.8, vol: 0.12, type: 'sawtooth', lp: 260, det: det * 4, out, vib: [0.3, 2] }));
+  }
+  for (let i = 0; i < steps; i++) {
+    const bar = Math.floor(i / 16), s16 = i % 16, ch = prog[bar % prog.length];
+    const t = t0 + i * sd + (st.swing && s16 % 2 ? sd * st.swing : 0);
+    if (t > t0 + P.dur) break;
+    if (on(st.k, s16)) tone(k, { t, f: 150, f2: 45, dur: 0.16, vol: 0.85, out });
+    if (on(st.s, s16)) { noiseHit(k, { t, dur: 0.14, vol: 0.38, type: 'bandpass', f: 1800, q: 0.8, out }); tone(k, { t, f: 200, f2: 130, dur: 0.09, vol: 0.28, out }); }
+    if (on(st.h, s16)) noiseHit(k, { t, dur: 0.04, vol: s16 % 4 === 2 ? 0.2 : 0.12, type: 'highpass', f: 7000, out });
+    if (on(st.bass[1], s16)) tone(k, { t, f: midiF(note(ch, st.bass[0] === 'sine' ? 0 : 0)), dur: st.stac ? sd * 1.4 : sd * 2.2, vol: st.bass[2], type: st.bass[0], lp: st.bass[3], out });
+    if (on(st.lead[1], s16)) {
+      ld = clamp(ld + R.pick([-2, -1, -1, 0, 1, 1, 2]), -2, 7);
+      const dg = R.chance(0.5) ? ch + [0, 2, 4][R.int(0, 2)] : ch + ld;
+      tone(k, { t, f: midiF(note(dg, 1)), dur: st.stac ? sd * 1.2 : sd * 2.6, vol: st.lead[2], type: st.lead[0], lp: st.lead[3], out });
+    }
+    if (st.pad && s16 === 0) [0, 2, 4].forEach((d, j) => tone(k, { t, f: midiF(note(ch + d, 1)), dur: sd * 16, a: 0.35, vol: st.pad, type: 'triangle', lp: 1400, det: j * 3, out }));
+    if (st.arp && s16 % 2 === 0) tone(k, { t, f: midiF(note(ch + [0, 2, 4, 7][(s16 / 2) % 4], 2)), dur: sd * 2.5, vol: 0.06, type: 'sine', out });
+    if (st.boom && s16 === 0 && bar % 2 === 0) tone(k, { t, f: 90, f2: 32, dur: 1.2, vol: 0.5, out });
+    if (st.ping && s16 % 4 === 0 && R.chance(st.ping * 0.5)) tone(k, { t, f: midiF(note(R.int(0, 6), 3)), dur: 1.1, vol: 0.05, out });
+  }
+}
+
+/** همه‌ی صداها رو از زمان t0 (ساعت AudioContext) زمان‌بندی می‌کنه */
+function scheduleAudio(k, P, t0) {
+  if (P.audio.style) scheduleMusic(k, P, t0);
+  P.audio.sfx.forEach((e) => { const f = SFX[e.k]; if (f && e.t <= P.dur + 0.3) f(k, t0 + e.t, e.v); });
+  const end = t0 + P.dur;
+  k.master.gain.setValueAtTime(0.85, Math.max(t0, end - 0.5));
+  k.master.gain.linearRampToValueAtTime(0.0001, end);
+}
+
+/* =====================================================================
+   CLIP ENGINE (۵/۵) — پخش زنده و ضبط
+   کلیپ همون لحظه‌ای که ساخته می‌شه روی صفحه پخش می‌شه و همزمان با MediaRecorder (MP4 اگه مرورگر بتونه، وگرنه WebM) ضبط می‌شه.
+   ===================================================================== */
+const REC_MIMES = [
+  'video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4',
+  'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'
+];
+
+/** بهترین فرمت ضبطِ پشتیبانی‌شده؛ null یعنی مرورگر ضبط نداره */
+function pickRecorder() {
+  if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return null;
+  if (typeof HTMLCanvasElement === 'undefined' || typeof HTMLCanvasElement.prototype.captureStream !== 'function') return null;
+  for (const m of REC_MIMES) {
+    try { if (MediaRecorder.isTypeSupported(m)) return { mime: m, ext: m.indexOf('mp4') >= 0 ? 'mp4' : 'webm' }; } catch (e) { /* بعدی */ }
+  }
+  return { mime: '', ext: 'webm' };
+}
+
+/** میانگین زمان رسم هر فریم (میلی‌ثانیه) برای انتخاب کیفیت مناسب دستگاه */
+function benchPlan(P) {
+  const c = document.createElement('canvas');
+  c.width = P.W; c.height = P.H;
+  const g = c.getContext('2d', { alpha: false });
+  // برای اینکه رسم GPU واقعاً تموم بشه، یه پیکسلش رو توی یه بوم کوچیکِ CPU می‌کشیم و می‌خونیم
+  // (خوندن مستقیم از خودِ بوم هشدار «readback» مرورگر رو می‌ده)
+  const probe = makeCanvas(1, 1), pg = ctx2d(probe);
+  const flush = () => { pg.drawImage(c, 0, 0, 1, 1); pg.getImageData(0, 0, 1, 1); };
+  const fr = [0.04, 0.16, 0.3, 0.46, 0.62, 0.78];
+  let ms = 0;
+  try {
+    drawClipFrame(P, g, P.dur * fr[0], 0);
+    flush();
+    const t0 = performance.now();
+    for (let i = 1; i < fr.length; i++) { drawClipFrame(P, g, P.dur * fr[i], i); flush(); }
+    ms = (performance.now() - t0) / (fr.length - 1);
+  } finally {
+    releaseCanvas(c);
+    releaseCanvas(probe);
+  }
+  return ms;
+}
+
+/**
+ * o = { canvas, kit, onProgress(0..1), shouldStop() }
+ * خروجی: { blob, ext, w, h, dur, thumb, hidden } یا null اگه کاربر وسطش متوقف کرده باشه
+ */
+async function renderClipLive(P, o) {
+  const rec = pickRecorder();
+  if (!rec) throw new Error('no-recorder');
+  const kit = o.kit || null, out = o.canvas;
+  out.width = P.W;
+  out.height = P.H;
+  const g = out.getContext('2d', { alpha: false });
+  if (kit) {
+    try { if (kit.ctx.state !== 'running') await Promise.race([kit.ctx.resume(), new Promise((r) => setTimeout(r, 700))]); } catch (e) { /* ادامه بدون ساعت صدا */ }
+  }
+  drawClipFrame(P, g, 0, 0);
+  const stream = out.captureStream(CLIP.FPS);
+  if (kit && kit.dest) kit.dest.stream.getAudioTracks().forEach((tr) => stream.addTrack(tr));
+  const bps = clamp(Math.round(P.W * P.H * CLIP.FPS * CLIP.BPP), 1500000, 9000000);
+  let recorder;
+  try {
+    recorder = new MediaRecorder(stream, rec.mime ? { mimeType: rec.mime, videoBitsPerSecond: bps, audioBitsPerSecond: 128000 } : { videoBitsPerSecond: bps });
+  } catch (e) {
+    recorder = new MediaRecorder(stream);
+  }
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let done = false, raf = 0, aborted = false, hidden = false, thumb = '', timer = 0;
+    const finish = (err, val) => {
+      if (done) return;
+      done = true;
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+      stream.getTracks().forEach((tr) => { try { tr.stop(); } catch (e) { /* ignore */ } });
+      if (err) reject(err); else resolve(val);
+    };
+    recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+    recorder.onerror = (e) => finish((e && e.error) || new Error('recorder'));
+    recorder.onstop = () => {
+      if (aborted || !chunks.length) { finish(null, null); return; }
+      const type = (recorder.mimeType || rec.mime || 'video/webm').split(';')[0];
+      finish(null, { blob: new Blob(chunks, { type }), ext: type.indexOf('mp4') >= 0 ? 'mp4' : 'webm', w: P.W, h: P.H, dur: P.dur, thumb, hidden });
+    };
+    const stopAll = () => { try { if (recorder.state !== 'inactive') recorder.stop(); else finish(null, null); } catch (e) { finish(e); } };
+    let t0a = 0, useAudio = false, t0p = 0;
+    try {
+      recorder.start();
+      if (kit && kit.ctx.state === 'running') {
+        t0a = kit.ctx.currentTime + 0.08;
+        scheduleAudio(kit, P, t0a);
+        useAudio = true;
+      }
+      t0p = performance.now() + 80;
+    } catch (e) { finish(e); return; }
+    const clock = () => (useAudio ? kit.ctx.currentTime - t0a : (performance.now() - t0p) / 1000);
+    let last = -1, frame = 0;
+    const tick = () => {
+      if (done) return;
+      if (o.shouldStop && o.shouldStop()) { aborted = true; stopAll(); return; }
+      if (document.hidden) hidden = true;
+      const t = clock();
+      if (t >= P.dur) {
+        drawClipFrame(P, g, P.dur, frame++);
+        if (o.onProgress) o.onProgress(1);
+        timer = setTimeout(stopAll, 220);
+        return;
+      }
+      if (t >= 0 && (last < 0 || t - last >= 1 / CLIP.FPS - 0.003)) {
+        drawClipFrame(P, g, t, frame++);
+        last = t;
+        if (!thumb && t >= P.dur * 0.45) {
+          const s = Math.min(1, 420 / Math.max(P.W, P.H)), tc = document.createElement('canvas');
+          tc.width = Math.max(1, Math.round(P.W * s)); tc.height = Math.max(1, Math.round(P.H * s));
+          tc.getContext('2d').drawImage(out, 0, 0, tc.width, tc.height);
+          thumb = tc.toDataURL('image/jpeg', 0.8);
+          releaseCanvas(tc);
+        }
+        if (o.onProgress) o.onProgress(clamp(t / P.dur, 0, 1));
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  });
+}
+
+/* =====================================================================
    UI — وضعیت برنامه، پیام‌ها و نمایش نتیجه
    ===================================================================== */
 const els = {
@@ -6084,6 +8220,7 @@ function setBusy(b) {
   [els.againBtn, els.newImageBtn, els.downloadBtn, els.shareBtn, els.resetBtn, els.faceBtn].concat(els.modeBtns).forEach((btn) => { btn.disabled = b; });
   els.dropzone.setAttribute('aria-disabled', b ? 'true' : 'false');
   els.thumbs.querySelectorAll('button').forEach((btn) => { btn.disabled = b; });
+  clipControlsDisabled(b);
   if (b) announce('داره یه چیز خنده‌دار می‌سازه…');
   if (!b && state.source && (!document.activeElement || document.activeElement === document.body)) {
     try { els.againBtn.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
@@ -6168,6 +8305,7 @@ async function handleFile(file) {
     catch (e) { toast(heic ? MSG.heic : MSG.decode, 'error'); return; }
     finally { dec.close(); }
 
+    clipReset();
     releaseHeadCache(state.source);
     releaseCanvas(state.source);
     state.override = null;
@@ -6412,6 +8550,299 @@ function onFaceAuto() {
 }
 
 /* =====================================================================
+   CLIP UI — ساخت، پخش، دانلود و اشتراک کلیپ
+   ===================================================================== */
+const clipEls = {
+  canvas: $('clipCanvas'),
+  video: $('clipVideo'),
+  ph: $('clipPh'),
+  progress: $('clipProgress'),
+  bar: $('clipBar'),
+  dur: $('clipDur'),
+  durVal: $('clipDurVal'),
+  kind: $('clipKind'),
+  sound: $('clipSound'),
+  make: $('clipMake'),
+  stop: $('clipStop'),
+  download: $('clipDownload'),
+  share: $('clipShare'),
+  meta: $('clipMeta'),
+  chips: $('clipChips'),
+  seed: $('clipSeed'),
+  gallery: $('clipGallery'),
+  thumbs: $('clipThumbs')
+};
+const CLIP_PH = clipEls.ph.textContent;
+const clipState = { stop: false, entries: [], current: null, counter: 0, running: false };
+const CLIP_MSG = Object.freeze({
+  prep: 'در حال آماده‌سازی کلیپ…',
+  noRec: 'مرورگرت ضبط ویدیو رو پشتیبانی نمی‌کنه؛ با Chrome یا Safari به‌روز امتحان کن.',
+  fail: 'ساخت کلیپ ناموفق بود. دوباره امتحان کن.',
+  stopped: 'ساخت کلیپ متوقف شد.',
+  hidden: 'وسط ساخت از صفحه رفتی بیرون؛ ممکنه کلیپ جا افتادگی داشته باشه.',
+  shareText: 'این کلیپ رو با «مولد عکس خنده‌دار» ساختم! 😂',
+  saved: 'کلیپ ذخیره شد 🎉'
+});
+
+function clipControlsDisabled(b) {
+  [clipEls.make, clipEls.dur, clipEls.kind, clipEls.sound, clipEls.download, clipEls.share].forEach((x) => { x.disabled = b; });
+  clipEls.thumbs.querySelectorAll('button').forEach((btn) => { btn.disabled = b; });
+}
+
+/** قفل کردن بقیه‌ی رابط حین ساخت کلیپ (بدون پرده‌ی لودینگ؛ چون خودِ کلیپ زنده پخش می‌شه) */
+function setClipBusy(b) {
+  clipState.running = b;
+  clipEls.stop.hidden = !b;
+  clipEls.progress.hidden = !b;
+  if (b) {
+    state.busy = true;
+    document.body.setAttribute('aria-busy', 'true');
+    [els.againBtn, els.newImageBtn, els.downloadBtn, els.shareBtn, els.resetBtn, els.faceBtn].concat(els.modeBtns).forEach((x) => { x.disabled = true; });
+    els.thumbs.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+    clipControlsDisabled(true);
+    clipEls.stop.disabled = false;
+  } else {
+    setBusy(false);
+  }
+}
+
+function setClipProgress(f) {
+  const pct = Math.round(clamp(f, 0, 1) * 100);
+  clipEls.bar.style.width = `${pct}%`;
+  clipEls.progress.setAttribute('aria-valuenow', String(pct));
+}
+
+function showClipStage(mode) {
+  clipEls.canvas.hidden = mode !== 'live';
+  clipEls.video.hidden = mode !== 'video';
+  clipEls.ph.hidden = mode !== 'none';
+  if (mode !== 'video') { try { clipEls.video.pause(); } catch (e) { /* ignore */ } }
+}
+
+function renderClipChips(list) {
+  clipEls.chips.textContent = '';
+  list.forEach((title, i) => {
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.textContent = title;
+    chip.style.animationDelay = `${i * 45}ms`;
+    clipEls.chips.appendChild(chip);
+  });
+}
+
+function releaseClipEntry(entry) {
+  if (!entry || !entry.url) return;
+  if (clipState.current === entry) {
+    try { clipEls.video.pause(); } catch (e) { /* ignore */ }
+    clipEls.video.removeAttribute('src');
+    try { clipEls.video.load(); } catch (e) { /* ignore */ }
+  }
+  URL.revokeObjectURL(entry.url);
+  entry.url = '';
+  entry.blob = null;
+}
+
+function renderClipGallery() {
+  clipEls.thumbs.textContent = '';
+  clipEls.gallery.hidden = clipState.entries.length === 0;
+  clipState.entries.forEach((entry) => {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'thumb';
+    btn.disabled = clipState.running;
+    btn.setAttribute('aria-label', `پخش کلیپ شماره‌ی ${entry.seedStr}`);
+    if (entry === clipState.current) btn.setAttribute('aria-current', 'true');
+    const img = document.createElement('img');
+    img.alt = `کلیپ شماره‌ی ${entry.seedStr}`;
+    img.decoding = 'async';
+    img.src = entry.thumb;
+    btn.appendChild(img);
+    btn.addEventListener('click', () => { if (!clipState.running) showClipEntry(entry, true); });
+    li.appendChild(btn);
+    clipEls.thumbs.appendChild(li);
+  });
+}
+
+function showClipEntry(entry, autoplay) {
+  if (!entry || !entry.url) return;
+  clipState.current = entry;
+  showClipStage('video');
+  clipEls.video.poster = entry.thumb;
+  clipEls.video.src = entry.url;
+  clipEls.video.load();
+  if (autoplay) { const p = clipEls.video.play(); if (p && typeof p.catch === 'function') p.catch(() => { /* مرورگر پخش خودکار رو نداد */ }); }
+  clipEls.download.hidden = false;
+  clipEls.share.hidden = false;
+  clipEls.meta.hidden = false;
+  clipEls.seed.textContent = `Seed: ${entry.seedStr}`;
+  renderClipChips(entry.chips);
+  renderClipGallery();
+}
+
+function pickShortSide() {
+  const mem = Number(navigator.deviceMemory) || 4, cores = Number(navigator.hardwareConcurrency) || 4;
+  return mem <= 3 || cores <= 4 ? 540 : 720;
+}
+
+/** ساخت پلن و سنجش سرعت؛ اگه دستگاه کند بود با اندازه‌ی کوچک‌تر دوباره می‌سازه، و اگه نوعی خطا داد با «میم» جایگزین می‌شه */
+function planForDevice(source, hi, dur, seed, kind) {
+  let side = pickShortSide(), useKind = kind, P = null, lastErr = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      P = planClip(source, hi.head, hi.sticker, dur, seed, { kind: useKind, shortSide: side });
+    } catch (err) {
+      lastErr = err; P = null; useKind = 'meme';
+      continue;
+    }
+    if (attempt >= 3) break;
+    let ms = 0;
+    try { ms = benchPlan(P); } catch (err) { lastErr = err; P.dispose(); P = null; useKind = 'meme'; continue; }
+    if (ms > 30 && side > 480) { P.dispose(); P = null; side = Math.round((side * 0.78) / 2) * 2; continue; }
+    break;
+  }
+  if (!P) throw lastErr || new Error('plan');
+  return P;
+}
+
+async function onClipMake() {
+  if (clipState.running) return;
+  if (state.busy) { toast(MSG.busy, 'info'); return; }
+  if (!state.source) return;
+  const dur = clamp(Math.round(Number(clipEls.dur.value)) || CLIP.DEF_SEC, CLIP.MIN_SEC, CLIP.MAX_SEC);
+  const rec = pickRecorder();
+  if (!rec) { toast(CLIP_MSG.noRec, 'error', 6000); return; }
+  // ساخت زمینه‌ی صدا باید همین‌جا (توی کلیک کاربر) انجام بشه
+  const kit = clipEls.sound.checked ? createAudioKit() : null;
+  let P = null;
+  setClipBusy(true);
+  clipState.stop = false;
+  try {
+    setClipProgress(0);
+    announce('داره کلیپ می‌سازه…');
+    clipEls.ph.textContent = CLIP_MSG.prep;
+    showClipStage('none');
+    await paintYield();
+    const seed = newSeed();
+    const hi = headInfoFor(state.source, state.override);
+    const kind = clipEls.kind.value === 'random' ? pickClipKind(makeRng(seed ^ 0x2545f491), dur) : clipEls.kind.value;
+    P = planForDevice(state.source, hi, dur, seed, kind);
+    await yieldUI();
+    showClipStage('live');
+    clipEls.meta.hidden = true;
+    clipEls.download.hidden = true;
+    clipEls.share.hidden = true;
+    clipEls.canvas.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+    const res = await renderClipLive(P, { canvas: clipEls.canvas, kit, onProgress: setClipProgress, shouldStop: () => clipState.stop });
+    if (!res) {
+      toast(CLIP_MSG.stopped, 'info');
+      showClipStage(clipState.current ? 'video' : 'none');
+      return;
+    }
+    const entry = {
+      id: ++clipState.counter, seed, seedStr: seedToString(seed), blob: res.blob, url: URL.createObjectURL(res.blob), ext: res.ext,
+      thumb: res.thumb, chips: P.chips.slice(), dur: res.dur, w: res.w, h: res.h
+    };
+    clipState.entries.unshift(entry);
+    while (clipState.entries.length > CLIP.GALLERY_MAX) releaseClipEntry(clipState.entries.pop());
+    showClipEntry(entry, false);
+    if (res.hidden) toast(CLIP_MSG.hidden, 'info', 5000);
+    announce('کلیپ آماده شد.');
+  } catch (err) {
+    toast(err && err.message === 'no-recorder' ? CLIP_MSG.noRec : CLIP_MSG.fail, 'error');
+    showClipStage(clipState.current ? 'video' : 'none');
+  } finally {
+    if (P) P.dispose();
+    if (kit) kit.close();
+    clipEls.ph.textContent = CLIP_PH;
+    setClipBusy(false);
+    clipControlsDisabled(false);
+    clipEls.stop.hidden = true;
+    clipEls.progress.hidden = true;
+    clipState.stop = false;
+    clipEls.download.hidden = !clipState.current;
+    clipEls.share.hidden = !clipState.current;
+    try { clipEls.make.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  }
+}
+
+function onClipDownload() {
+  const e = clipState.current;
+  if (!e || !e.url || clipState.running) return;
+  const a = document.createElement('a');
+  a.href = e.url;
+  a.download = `funny-clip-${e.seedStr}.${e.ext}`;
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  toast(CLIP_MSG.saved, 'ok');
+}
+
+async function onClipShare() {
+  const e = clipState.current;
+  if (!e || !e.blob || clipState.running) return;
+  if (typeof navigator.share === 'function') {
+    try {
+      const file = new File([e.blob], `funny-clip-${e.seedStr}.${e.ext}`, { type: e.blob.type || `video/${e.ext}` });
+      if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: 'مولد عکس خنده‌دار', text: CLIP_MSG.shareText, files: [file] });
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  onClipDownload();
+}
+
+/** پاک‌کردن همه‌ی کلیپ‌ها و آزادکردن آدرس‌هاشون (موقع عکس جدید یا شروع دوباره) */
+function clipReset() {
+  clipState.entries.forEach(releaseClipEntry);
+  clipState.entries = [];
+  clipState.current = null;
+  try { clipEls.video.pause(); } catch (e) { /* ignore */ }
+  clipEls.video.removeAttribute('src');
+  clipEls.video.removeAttribute('poster');
+  try { clipEls.video.load(); } catch (e) { /* ignore */ }
+  clipEls.thumbs.textContent = '';
+  clipEls.gallery.hidden = true;
+  clipEls.meta.hidden = true;
+  clipEls.download.hidden = true;
+  clipEls.share.hidden = true;
+  clipEls.chips.textContent = '';
+  clipEls.seed.textContent = 'Seed: -------';
+  showClipStage('none');
+}
+
+function initClipUI() {
+  CLIP_KIND_IDS.forEach((id) => {
+    const o = document.createElement('option');
+    o.value = id;
+    o.textContent = `${CLIP_GENRES[id].icon} ${CLIP_GENRES[id].fa}`;
+    clipEls.kind.appendChild(o);
+  });
+  clipEls.dur.min = String(CLIP.MIN_SEC);
+  clipEls.dur.max = String(CLIP.MAX_SEC);
+  clipEls.dur.value = String(CLIP.DEF_SEC);
+  const upd = () => { clipEls.durVal.textContent = toFa(clipEls.dur.value); };
+  clipEls.dur.addEventListener('input', upd);
+  upd();
+  // فایل‌های WebM که مرورگر ضبط می‌کنه مدت‌زمان ندارن (Infinity)؛ با یه پرش به انتها مدت واقعی ثبت می‌شه تا نوار پخش درست کار کنه
+  clipEls.video.addEventListener('loadedmetadata', () => {
+    const v = clipEls.video;
+    if (isFinite(v.duration) || !v.currentSrc) return;
+    const back = () => { v.removeEventListener('timeupdate', back); v.currentTime = 0; };
+    v.addEventListener('timeupdate', back);
+    try { v.currentTime = 1e7; } catch (e) { v.removeEventListener('timeupdate', back); }
+  });
+  clipEls.make.addEventListener('click', onClipMake);
+  clipEls.stop.addEventListener('click', () => { clipState.stop = true; });
+  clipEls.download.addEventListener('click', onClipDownload);
+  clipEls.share.addEventListener('click', onClipShare);
+}
+
+/* =====================================================================
    ACTIONS — دانلود، اشتراک‌گذاری، شروع دوباره، پنجره‌ی حمایت
    ===================================================================== */
 async function onDownload() {
@@ -6482,6 +8913,7 @@ async function onShare() {
 
 function onReset() {
   if (state.busy) return;
+  clipReset();
   releaseHeadCache(state.source);
   state.override = null;
   els.faceHint.hidden = true;
@@ -6633,6 +9065,7 @@ function bindEvents() {
 function init() {
   EMOJI_OK = detectColorEmoji();
   initAds();
+  initClipUI();
   bindEvents();
 }
 init();
